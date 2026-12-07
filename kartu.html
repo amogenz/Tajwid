@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#faf6ea" id="meta-theme-color" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
   <link rel="stylesheet" href="kartu-poin.css?v=1" />
+  <link rel="stylesheet" href="tabbar.css?v=1" />
   <script>
     /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
     try {
@@ -231,5 +232,14 @@
       btn.innerHTML = '⬇ &nbsp;UNDUH PNG';
     });
   </script>
+
+  <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin) ===== -->
+  <nav class="tabbar" aria-label="Navigasi utama">
+    <div class="tabbar-inner">
+      <a href="index.html" class="tabbar-item" data-tab="beranda"><span class="tabbar-icon">🏠</span><span class="tabbar-label">Beranda</span></a>
+      <a href="index.html?main=1" class="tabbar-item" data-tab="main"><span class="tabbar-icon">▶</span><span class="tabbar-label">Main</span></a>
+      <a href="kartu.html" class="tabbar-item active" data-tab="kartu"><span class="tabbar-icon">🗂</span><span class="tabbar-label">Kartu Poin</span></a>
+    </div>
+  </nav>
 </body>
 </html>

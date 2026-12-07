@@ -96,6 +96,15 @@ const shuffle = arr => {
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// ---- TAB BAR BAWAH (Beranda / Main / Kartu Poin) ----
+const TAB_FOR_SCREEN = { splash: 'beranda', howto: 'beranda', game: 'main', pause: 'main', result: 'main' };
+function updateTabbar(screenId) {
+  const tab = TAB_FOR_SCREEN[screenId] || 'beranda';
+  document.querySelectorAll('.tabbar-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+}
+
 // ---- SCREEN MANAGER ----
 const Screens = {
   current: 'splash',
@@ -110,6 +119,7 @@ const Screens = {
       next.scrollTop = 0;
     }
     this.current = id;
+    updateTabbar(id);
   }
 };
 
@@ -667,6 +677,23 @@ $('btn-home').addEventListener('click', () => {
   Screens.go('splash');
 });
 
+// ---- TAB BAR: pindah layar tanpa reload (fallback href tetap jalan bila JS mati) ----
+document.querySelectorAll('.tabbar-item').forEach(el => {
+  el.addEventListener('click', (e) => {
+    if (el.dataset.tab === 'beranda') {
+      e.preventDefault();
+      SFX.click();
+      Screens.go('splash');
+    } else if (el.dataset.tab === 'main') {
+      e.preventDefault();
+      SFX.click();
+      if (Screens.current === 'pause') resumeGame();
+      else if (Screens.current !== 'game') startGame();
+    }
+    // tab Kartu Poin: biarkan link ke kartu.html jalan normal
+  });
+});
+
 // ---- KEYBOARD SUPPORT ----
 document.addEventListener('keydown', (e) => {
   if (Screens.current === 'game') {
@@ -726,3 +753,7 @@ applyTheme(document.documentElement.getAttribute('data-theme') || 'terang');
 
 // ---- INIT SPLASH ----
 Screens.go('splash');
+// Tab Main dari halaman lain (kartu.html) langsung masuk game: index.html?main=1
+try {
+  if (new URLSearchParams(location.search).has('main')) startGame();
+} catch (e) {}

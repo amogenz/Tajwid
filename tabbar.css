@@ -1,0 +1,61 @@
+/* ================================================
+   TAJWID AI — Tab bar bawah (Beranda / Main / Kartu Poin)
+   Nempel di semua halaman (index.html + kartu.html).
+   Memakai token Editman (--em-*) dari theme-editman.css
+   sehingga mengikuti tema aktif user.
+   ================================================ */
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--em-surface, #fff);
+  border-top: 1px solid var(--em-line, rgba(31,36,22,.12));
+  box-shadow: 0 -8px 24px -12px rgba(31,36,22,.25);
+}
+.tabbar-inner {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  gap: 4px;
+}
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: var(--em-ink-soft, #565b47);
+  text-decoration: none;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .15s ease, background .15s ease, transform .1s ease;
+}
+.tabbar-item:active { transform: scale(.96); }
+.tabbar-icon { font-size: 22px; line-height: 1; }
+.tabbar-label { font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.tabbar-item.active {
+  color: var(--em-accent, #b8321c);
+  background: var(--em-surface-2, #f3eedd);
+}
+
+/* Tema Pixel: panel gelap + aksen hijau, sudut kotak */
+html[data-theme="pixel"] .tabbar {
+  background: #131c2e;
+  border-top: 3px solid #00e87a;
+  box-shadow: 0 -4px 0 rgba(0,0,0,.45);
+}
+html[data-theme="pixel"] .tabbar-item { color: #8fa3bf; border-radius: 0; }
+html[data-theme="pixel"] .tabbar-item.active { color: #00e87a; background: #0a0e1a; }
+
+/* Ruang di bawah konten supaya tidak tertutup tab bar */
+.screen { padding-bottom: 88px; }
+.wrapped-wrap { padding-bottom: 120px; }
