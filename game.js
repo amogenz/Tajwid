@@ -3,7 +3,7 @@
 //  game.js — Main Game Controller
 // ================================================
 
-import { AMOGENZ_DB_TAJWID } from './amogenzdb-tajwid.js';
+import { AMOGENZ_DB_TAJWID } from './amogenzdb-tajwid.js?v=2';
 
 // ---- PIXEL SOUND ENGINE ----
 const SFX = (() => {
