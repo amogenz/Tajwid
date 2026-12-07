@@ -10,7 +10,7 @@
        sebelum stylesheet sempat dimuat saat pindah halaman. -->
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=5" />
+  <link rel="stylesheet" href="kartu-poin.css?v=6" />
   <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -27,41 +27,49 @@
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Lilita+One&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="wrapped-page">
-  <div class="wrapped-wrap">
+  <div class="wrapped-wrap story-page">
     <button type="button" class="gear-btn" data-settings-open aria-label="Pengaturan" style="top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
 
     <!-- Isi diisi JS dari sesi terakhir (localStorage tajwid-last-result) -->
-    <div id="wrapped-content" style="margin-top:16px">
-      <div class="wrapped">
-        <div class="wrapped-cover">
+    <div id="wrapped-content">
+      <div class="story" id="story">
+        <div class="story-progress" id="story-progress"><i class="now"></i><i></i><i></i><i></i><i></i></div>
+        <!-- 1. Cover -->
+        <section class="story-slide cover now">
+          <div class="story-watermark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
           <div class="eyebrow">Tajwid Wrapped</div>
           <h2>Rangkuman<br />Permainanmu</h2>
           <p id="w-sub">—</p>
           <div class="big-score" id="w-score">0</div>
           <div class="big-score-label">TOTAL SKOR</div>
-        </div>
+        </section>
 
-        <div class="wrapped-slide">
+        <!-- 2. Jawaban benar -->
+        <section class="story-slide cream">
           <div class="slide-kicker">Jawaban benar</div>
           <div class="slide-big"><span id="w-correct">0</span> <small>dari <span id="w-total">0</span></small></div>
           <div class="wrapped-bar"><i id="w-bar-correct" style="width:0%"></i></div>
           <p id="w-correct-note">—</p>
-        </div>
+        </section>
 
-        <div class="wrapped-slide">
+        <!-- 3. Akurasi -->
+        <section class="story-slide cream">
           <div class="slide-kicker">Akurasi</div>
           <div class="slide-big"><span id="w-accuracy">0%</span></div>
           <div class="wrapped-bar"><i id="w-bar-accuracy" style="width:0%"></i></div>
           <p id="w-accuracy-note">—</p>
-        </div>
+        </section>
 
-        <div class="wrapped-rank">
+        <!-- 4. Pangkat -->
+        <section class="story-slide cream story-rank">
           <div class="trophy" id="w-trophy"></div>
-          <h3>Pangkat: <span id="w-rank">—</span></h3>
+          <div class="slide-kicker">Pangkatmu</div>
+          <h3><span id="w-rank">—</span></h3>
           <p id="w-rank-note">—</p>
-        </div>
+        </section>
 
-        <div class="wrapped-card-slot">
+        <!-- 5. Kartu poin -->
+        <section class="story-slide cream story-card-slide">
           <p class="slot-label">Kartu poinmu — siap dibagikan</p>
 
           <div id="poin-card" class="result-card">
@@ -109,11 +117,15 @@
             <button id="btn-download-card" class="btn btn-secondary" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>UNDUH PNG</button>
             <a href="index.html" class="btn btn-secondary" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>MAIN LAGI</a>
           </div>
-        </div>
+        </section>
+
+        <div class="story-tap left" id="story-tap-left"></div>
+        <div class="story-tap right" id="story-tap-right"></div>
+        <div class="story-hint" id="story-hint">Ketuk kanan untuk lanjut · kiri untuk kembali</div>
       </div>
     </div>
 
-    <div id="wrapped-empty" class="wrapped" style="display:none;margin-top:16px">
+    <div id="wrapped-empty" class="wrapped" style="display:none;margin:16px 20px 0">
       <div class="wrapped-empty">
         <svg class="moon-big" viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>
         <h3 style="font-family:'Lilita One',system-ui,sans-serif;font-size:26px;margin-top:8px">Belum ada kartu poin</h3>
@@ -179,6 +191,40 @@
       $('kp-correct').textContent = saved.correct;
       $('kp-wrong').textContent = saved.wrong;
     }
+
+    // ---- Model Story: 1 layar 1 bagian, ketuk kanan/kiri, maju otomatis ----
+    (function () {
+      var story = $('story');
+      if (!story || !saved) return;
+      var slides = Array.prototype.slice.call(story.querySelectorAll('.story-slide'));
+      var bars = Array.prototype.slice.call(document.querySelectorAll('#story-progress i'));
+      var progress = $('story-progress');
+      var hint = $('story-hint');
+      var cur = 0, timer = null;
+      function show(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach(function (s, i) { s.classList.toggle('now', i === cur); });
+        bars.forEach(function (b, i) {
+          b.classList.toggle('done', i < cur);
+          b.classList.toggle('now', i === cur);
+        });
+        var light = slides[cur].classList.contains('cream');
+        progress.classList.toggle('on-light', light);
+        story.classList.toggle('on-light', light);
+        story.classList.toggle('on-last', cur === slides.length - 1);
+        hint.style.display = cur === slides.length - 1 ? 'none' : 'block';
+        clearTimeout(timer);
+        if (cur < slides.length - 1) timer = setTimeout(function () { show(cur + 1); }, 6000);
+      }
+      $('story-tap-right').addEventListener('click', function () { show(cur + 1); });
+      $('story-tap-left').addEventListener('click', function () { show(cur - 1); });
+      bars.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') show(cur + 1);
+        if (e.key === 'ArrowLeft') show(cur - 1);
+      });
+      show(0);
+    })();
 
     // ---- Bagikan / Unduh PNG kartu (poster QHD 1440x2560 ala Spotify Wrapped) ----
     function shareText(r) {

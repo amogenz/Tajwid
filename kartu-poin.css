@@ -148,7 +148,6 @@ html[data-theme="hitam"] .rc-stat-box.blue span { color: #7fd3f7; }
 .rc-avatar-pin svg { width: 11px; height: 11px; }
 .rc-rank-pill svg { width: 11px; height: 11px; vertical-align: -1px; }
 .rc-watermark svg { width: 13rem; height: 13rem; }
-.wrapped-rank .trophy svg { width: 48px; height: 48px; }
 .wrapped-empty svg.moon-big { width: 48px; height: 48px; color: #d39a4b; }
 .pixel-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 .btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -179,6 +178,7 @@ a.pixel-btn {
 /* ---------- Halaman Kartu Poin (Wrapped) ---------- */
 .wrapped-page {
   min-height: 100%;
+  margin: 0; /* story penuhi layar penuh, tanpa bingkai 8px bawaan body */
   background: var(--em-bg, #faf6ea);
   color: var(--em-ink, #1f2416);
   font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -191,39 +191,75 @@ a.pixel-btn {
   box-shadow: var(--em-shadow-md, 0 12px 32px -16px rgba(31,36,22,.22));
   overflow: hidden;
 }
-.wrapped-cover {
-  background: linear-gradient(160deg, var(--em-moss-strong, #4e5d33), var(--em-accent, #b8321c) 130%);
-  color: #fff; padding: 28px 20px 24px;
+/* ---------- Model Story (ala Spotify Wrapped): 1 layar 1 bagian ---------- */
+/* Menggantikan daftar panjang ke bawah: tiap bagian penuhi layar di atas tab bar. */
+.wrapped-wrap.story-page { padding: 0; }
+.story {
+  position: relative; width: 100%; max-width: 480px; margin: 0 auto;
+  height: calc(100vh - 64px - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background: var(--em-bg, #faf6ea);
+  color: var(--em-ink, #1f2416);
 }
-.wrapped-cover .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .9; padding-right: 56px; /* tombol gear di kanan atas */ }
-.wrapped-cover h2 {
+.story-progress { position: absolute; top: 12px; left: 16px; right: 64px; display: flex; gap: 6px; z-index: 30; }
+.story-progress i { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.45); overflow: hidden; cursor: pointer; }
+.story-progress i::after { content: ""; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.story-progress i.done::after { transform: scaleX(1); }
+.story-progress i.now::after { animation: story-fill 6s linear forwards; }
+@keyframes story-fill { to { transform: scaleX(1); } }
+.story-progress.on-light i { background: rgba(31,36,22,.18); }
+.story-progress.on-light i::after { background: var(--em-moss-strong, #4e5d33); }
+.story-slide { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; padding: 76px 28px 48px; }
+.story-slide.now { display: flex; }
+.story-slide.cover {
+  background: linear-gradient(160deg, #4e5d33 0%, #6d7f45 42%, #b8321c 100%);
+  color: #fff;
+}
+.story-slide.cream { background: var(--em-bg, #faf6ea); color: var(--em-ink, #1f2416); }
+.story-slide .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.story-slide.cover h2 {
   font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-size: clamp(30px, 9vw, 38px); line-height: 1.05; margin: 8px 0 4px; font-weight: 400;
+  font-size: clamp(46px, 12.5vw, 58px); line-height: 1.04; margin: 14px 0 12px; font-weight: 400;
   overflow-wrap: break-word;
 }
-.wrapped-cover p { font-size: 14px; opacity: .92; }
-.wrapped-cover .big-score { font-size: 64px; font-weight: 900; line-height: 1; margin-top: 16px; }
-.wrapped-cover .big-score-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; opacity: .9; margin-top: 4px; }
-.wrapped-slide { padding: 22px 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
-.wrapped-slide .slide-kicker { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--em-moss-strong, #4e5d33); }
-.wrapped-slide .slide-big { font-size: 44px; font-weight: 900; line-height: 1.1; margin: 6px 0 2px; color: var(--em-ink, #1f2416); }
-.wrapped-slide .slide-big small { font-size: 20px; font-weight: 800; color: var(--em-ink-soft, #565b47); }
-.wrapped-slide p { font-size: 14px; color: var(--em-ink-soft, #565b47); }
+.story-slide.cover p { font-size: 15px; font-weight: 600; opacity: .92; line-height: 1.5; color: #fff; }
+.story-slide.cover .big-score {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: clamp(150px, 40vw, 190px); font-weight: 400; line-height: .95; margin-top: 48px;
+}
+.story-slide.cover .big-score-label { font-size: 13px; font-weight: 800; letter-spacing: .22em; margin-top: 10px; opacity: .92; }
+.story-watermark { position: absolute; right: -70px; top: 90px; width: 260px; height: 260px; color: #fff; opacity: .08; transform: rotate(-20deg); pointer-events: none; }
+.story-watermark svg { width: 100%; height: 100%; }
+.story-slide .slide-kicker { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--em-moss-strong, #4e5d33); }
+.story-slide .slide-big { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(84px, 24vw, 110px); font-weight: 400; line-height: 1; margin: 16px 0 4px; color: var(--em-ink, #1f2416); }
+.story-slide .slide-big small { font-size: .45em; font-family: "Figtree", system-ui, sans-serif; font-weight: 800; color: var(--em-ink-soft, #565b47); }
+.story-slide p { font-size: 15px; line-height: 1.6; color: var(--em-ink-soft, #565b47); }
 .wrapped-bar { height: 12px; border-radius: 999px; background: var(--em-surface-2, #f3eedd); overflow: hidden; margin-top: 12px; }
 .wrapped-bar i { display: block; height: 100%; background: var(--em-moss-strong, #4e5d33); border-radius: 999px; }
 .wrapped-bar.red i { background: var(--em-accent, #b8321c); }
-.wrapped-rank { padding: 22px 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); text-align: center; }
-.wrapped-rank .trophy { font-size: 48px; }
-.wrapped-rank h3 {
+.story-slide .wrapped-bar { height: 14px; margin: 18px 0 16px; }
+.story-rank { text-align: left; }
+.story-rank .trophy { width: 96px; height: 96px; color: var(--em-moss-strong, #4e5d33); margin-bottom: 8px; }
+.story-rank .trophy svg { width: 100%; height: 100%; }
+.story-rank h3 {
   font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-size: 28px; margin: 4px 0; font-weight: 400; color: var(--em-ink, #1f2416);
+  font-size: clamp(40px, 11vw, 52px); line-height: 1.05; margin: 10px 0 12px; font-weight: 400; color: var(--em-ink, #1f2416);
 }
-.wrapped-rank p { font-size: 14px; color: var(--em-ink-soft, #565b47); }
-.wrapped-card-slot { padding: 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
-.wrapped-card-slot .slot-label {
+.story-card-slide { justify-content: flex-start; overflow-y: auto; padding-top: 64px; }
+.story-card-slide > * { flex-shrink: 0; } /* kartu + tombol jangan ikut mengecil saat slide di-scroll */
+.story-card-slide .slot-label {
   font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
   color: var(--em-ink-soft, #565b47); margin-bottom: 12px; text-align: center;
 }
+.story-tap { position: absolute; top: 0; bottom: 0; z-index: 20; }
+.story-tap.left { left: 0; width: 30%; }
+.story-tap.right { right: 0; width: 70%; }
+.story.on-last .story-tap { display: none; } /* slide kartu: tombol harus bisa diketuk */
+.story-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.85); z-index: 25; pointer-events: none; }
+.story.on-light .story-hint { color: var(--em-ink-soft, #565b47); }
+/* Gear Pengaturan di atas bilah progres story (tetap bisa dibuka dari halaman kartu). */
+.wrapped-wrap .gear-btn { z-index: 40; }
 .wrapped-empty { text-align: center; padding: 48px 20px; }
 .wrapped-empty p { color: var(--em-ink-soft, #565b47); margin: 12px 0 20px; }
 
