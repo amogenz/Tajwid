@@ -1,0 +1,178 @@
+/* ================================================
+   TAJWID AI — Kartu Poin (ala My Nahwu) +
+   Halaman Kartu Poin (ala Spotify Wrapped)
+   Memakai token Editman (--em-*) dari theme-editman.css
+   sehingga kartu mengikuti tema aktif user.
+   ================================================ */
+
+/* ---------- Kartu poin (dipakai layar Hasil + halaman kartu) ---------- */
+.result-card {
+  background: var(--em-surface, #fff);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--em-shadow-lg, 0 12px 36px rgba(0,0,0,.18));
+  border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+.rc-watermark {
+  position: absolute; bottom: -30px; right: -30px;
+  pointer-events: none; opacity: .08; transform: rotate(-20deg);
+  font-size: 13rem; line-height: 1; color: var(--em-moss-strong, #4e5d33);
+}
+.rc-header, .rc-user-info, .rc-stats-grid, .rc-quote-box, .rc-footer { position: relative; z-index: 1; }
+.rc-header { display: flex; align-items: center; justify-content: space-between; }
+.rc-brand { display: flex; align-items: center; gap: 10px; }
+.rc-logo {
+  width: 36px; height: 36px; border-radius: 10px; flex: none;
+  background: var(--em-moss-soft, #e6ecd2);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.rc-brand h3 { font-size: 18px; font-weight: 800; line-height: 1.1; color: var(--em-ink, #1f2416); }
+.rc-brand p { font-size: 11px; color: var(--em-ink-soft, #565b47); font-weight: 500; }
+.rc-badge-pill {
+  background: var(--em-accent, #b8321c); color: #fff;
+  font-size: 10px; font-weight: 800; padding: 5px 10px;
+  border-radius: 20px; letter-spacing: .5px; flex: none;
+}
+.rc-user-info {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--em-surface-2, #f3eedd); padding: 10px 14px; border-radius: 14px;
+}
+.rc-avatar-box { position: relative; flex: none; }
+.rc-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--em-moss-soft, #e6ecd2);
+  border: 2px solid var(--em-surface, #fff);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.rc-avatar-pin {
+  position: absolute; bottom: -2px; right: -4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(135deg, #d39a4b, #f1e3c4);
+  border: 1.5px solid var(--em-surface, #fff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.rc-user-details { flex: 1; min-width: 0; }
+.rc-main-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.rc-name-box h4 { font-size: 15px; font-weight: 700; color: var(--em-ink, #1f2416); white-space: nowrap; }
+.rc-name-box span { font-size: 11px; color: var(--em-ink-soft, #565b47); white-space: nowrap; }
+.rc-rank-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.rc-rank-pill {
+  background: var(--em-moss-strong, #4e5d33); color: var(--em-bg, #faf6ea);
+  font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+  white-space: nowrap;
+}
+.rc-score-pill {
+  background: var(--em-bark-soft, #f1e3c4); color: var(--em-bark, #7a4a10);
+  font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+  white-space: nowrap;
+}
+.rc-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rc-stat-box {
+  background: var(--em-surface-2, #f3eedd); border-radius: 12px; padding: 10px;
+  display: flex; flex-direction: column; gap: 2px;
+  border: 1px solid var(--em-line, rgba(31,36,22,.12));
+}
+.rc-stat-box small { font-size: 10px; font-weight: 700; color: var(--em-ink-soft, #565b47); letter-spacing: .5px; }
+.rc-stat-box span { font-size: 18px; font-weight: 800; color: var(--em-ink, #1f2416); }
+.rc-stat-box.green span { color: var(--em-moss-strong, #4e5d33); }
+.rc-stat-box.red span { color: var(--em-danger, #b8321c); }
+.rc-stat-box.blue span { color: #0b5d82; }
+html[data-theme="gelap"] .rc-stat-box.blue span,
+html[data-theme="pekat"] .rc-stat-box.blue span,
+html[data-theme="hitam"] .rc-stat-box.blue span { color: #7fd3f7; }
+.rc-quote-box {
+  text-align: center; background: var(--em-moss-soft, #e6ecd2);
+  border-radius: 12px; padding: 12px;
+  border: 1px dashed var(--em-moss-strong, #4e5d33);
+}
+.rc-arabic {
+  font-family: "Noto Naskh Arabic", serif; font-size: 20px; font-weight: 700;
+  margin-bottom: 2px; direction: rtl; color: var(--em-ink, #1f2416);
+}
+.rc-translation { font-size: 12px; color: var(--em-ink-soft, #565b47); font-style: italic; }
+.rc-footer { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.rc-web-url { font-weight: 700; color: var(--em-ink-soft, #565b47); }
+.rc-from-brand { color: var(--em-ink-soft, #565b47); }
+.rc-from-brand b { color: var(--em-moss-strong, #4e5d33); }
+
+/* tombol aksi di bawah kartu (layar Hasil + halaman kartu) */
+.btn {
+  display: block; width: 100%; border: 0; border-radius: 16px; height: 56px;
+  font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  text-align: center; line-height: 56px;
+}
+.btn-primary { background: var(--em-accent, #b8321c); color: #fff; box-shadow: var(--em-shadow-sm, 0 1px 2px rgba(31,36,22,.06)); }
+.btn-secondary {
+  background: var(--em-surface, #fff); color: var(--em-ink, #1f2416);
+  border: 1px solid var(--em-line-strong, rgba(31,36,22,.22));
+  box-shadow: var(--em-shadow-sm, 0 1px 2px rgba(31,36,22,.06)); margin-top: 10px;
+}
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+.result-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; }
+a.pixel-btn {
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none; box-sizing: border-box;
+}
+/* layar Hasil: kartu + aksi muat dalam layar */
+#screen-result .result-inner {
+  width: 100%; max-width: 400px;
+  display: flex; flex-direction: column;
+  max-height: 100%; overflow-y: auto; padding-bottom: 8px;
+}
+
+/* ---------- Halaman Kartu Poin (Wrapped) ---------- */
+.wrapped-page {
+  min-height: 100%;
+  background: var(--em-bg, #faf6ea);
+  color: var(--em-ink, #1f2416);
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrapped-wrap { max-width: 480px; margin: 0 auto; padding: 0 20px 48px; }
+.wrapped {
+  background: var(--em-surface, #fff);
+  border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  border-radius: 24px;
+  box-shadow: var(--em-shadow-md, 0 12px 32px -16px rgba(31,36,22,.22));
+  overflow: hidden;
+}
+.wrapped-cover {
+  background: linear-gradient(160deg, var(--em-moss-strong, #4e5d33), var(--em-accent, #b8321c) 130%);
+  color: #fff; padding: 28px 20px 24px;
+}
+.wrapped-cover .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.wrapped-cover h2 {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 38px; line-height: 1.05; margin: 8px 0 4px; font-weight: 400;
+}
+.wrapped-cover p { font-size: 14px; opacity: .92; }
+.wrapped-cover .big-score { font-size: 64px; font-weight: 900; line-height: 1; margin-top: 16px; }
+.wrapped-cover .big-score-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; opacity: .9; margin-top: 4px; }
+.wrapped-slide { padding: 22px 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
+.wrapped-slide .slide-kicker { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--em-moss-strong, #4e5d33); }
+.wrapped-slide .slide-big { font-size: 44px; font-weight: 900; line-height: 1.1; margin: 6px 0 2px; color: var(--em-ink, #1f2416); }
+.wrapped-slide .slide-big small { font-size: 20px; font-weight: 800; color: var(--em-ink-soft, #565b47); }
+.wrapped-slide p { font-size: 14px; color: var(--em-ink-soft, #565b47); }
+.wrapped-bar { height: 12px; border-radius: 999px; background: var(--em-surface-2, #f3eedd); overflow: hidden; margin-top: 12px; }
+.wrapped-bar i { display: block; height: 100%; background: var(--em-moss-strong, #4e5d33); border-radius: 999px; }
+.wrapped-bar.red i { background: var(--em-accent, #b8321c); }
+.wrapped-rank { padding: 22px 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); text-align: center; }
+.wrapped-rank .trophy { font-size: 48px; }
+.wrapped-rank h3 {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 28px; margin: 4px 0; font-weight: 400; color: var(--em-ink, #1f2416);
+}
+.wrapped-rank p { font-size: 14px; color: var(--em-ink-soft, #565b47); }
+.wrapped-card-slot { padding: 20px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
+.wrapped-card-slot .slot-label {
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--em-ink-soft, #565b47); margin-bottom: 12px; text-align: center;
+}
+.wrapped-empty { text-align: center; padding: 48px 20px; }
+.wrapped-empty p { color: var(--em-ink-soft, #565b47); margin: 12px 0 20px; }

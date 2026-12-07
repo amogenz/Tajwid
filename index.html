@@ -129,6 +129,7 @@
   ═══════════════════════════════════════════ -->
   <link rel="stylesheet" href="style.css?v=1" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
+  <link rel="stylesheet" href="kartu-poin.css?v=1" />
   <script>
     /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
     try {
@@ -300,23 +301,60 @@
       </div>
     </div>
 
-    <!-- ===== SCREEN: RESULT ===== -->
+    <!-- ===== SCREEN: RESULT — KARTU POIN ala My Nahwu ===== -->
     <div id="screen-result" class="screen">
       <div class="result-inner">
-        <div class="result-trophy" id="result-trophy">🏆</div>
-        <h2 class="result-title">SELESAI!</h2>
-        <div class="result-score-wrap">
-          <div class="result-score-label">SKOR AKHIR</div>
-          <div class="result-score-num" id="result-score">0</div>
+        <div id="poin-card" class="result-card">
+          <div class="rc-watermark">☾</div>
+          <div class="rc-header">
+            <div class="rc-brand">
+              <div class="rc-logo">☾</div>
+              <div>
+                <h3>Tajwid AI</h3>
+                <p>Rapor Tajwid · dari AMOGENZ</p>
+              </div>
+            </div>
+            <span class="rc-badge-pill">SELESAI</span>
+          </div>
+          <div class="rc-user-info">
+            <div class="rc-avatar-box">
+              <div class="rc-avatar">🌙</div>
+              <div class="rc-avatar-pin">★</div>
+            </div>
+            <div class="rc-user-details">
+              <div class="rc-main-row">
+                <div class="rc-name-box">
+                  <h4>Pejuang Tajwid</h4>
+                  <span id="kp-date">—</span>
+                </div>
+                <div class="rc-rank-col">
+                  <span class="rc-rank-pill" id="kp-rank">★ —</span>
+                  <span class="rc-score-pill" id="kp-score">SKOR 0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rc-stats-grid">
+            <div class="rc-stat-box"><small>LAFADZ TUNTAS</small><span id="kp-lafadz">0</span></div>
+            <div class="rc-stat-box blue"><small>AKURASI</small><span id="kp-accuracy">0%</span></div>
+            <div class="rc-stat-box green"><small>JAWABAN BENAR</small><span id="kp-correct">0</span></div>
+            <div class="rc-stat-box red"><small>SALAH</small><span id="kp-wrong">0</span></div>
+          </div>
+          <div class="rc-quote-box">
+            <p class="rc-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</p>
+            <p class="rc-translation">"Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya."</p>
+          </div>
+          <div class="rc-footer">
+            <div class="rc-web-url">tajwid.amogenz.xyz</div>
+            <div class="rc-from-brand">From <b>Amogenz</b></div>
+          </div>
         </div>
-        <div class="result-stats">
-          <div class="stat-box"><div class="stat-num" id="stat-correct">0</div><div class="stat-label">BENAR</div></div>
-          <div class="stat-box"><div class="stat-num" id="stat-wrong">0</div><div class="stat-label">SALAH</div></div>
-          <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-label">TOTAL</div></div>
+        <div class="result-actions">
+          <button id="btn-share-card" class="pixel-btn pixel-btn--primary">📤 BAGIKAN KARTU</button>
+          <a href="kartu.html" class="pixel-btn pixel-btn--secondary">🗂 LIHAT HALAMAN KARTU POIN</a>
+          <button id="btn-replay" class="pixel-btn pixel-btn--primary">↺ MAIN LAGI</button>
+          <button id="btn-home" class="pixel-btn pixel-btn--ghost">⟵ HOME</button>
         </div>
-        <div class="result-rank" id="result-rank"></div>
-        <button id="btn-replay" class="pixel-btn pixel-btn--primary">↺ MAIN LAGI</button>
-        <button id="btn-home" class="pixel-btn pixel-btn--ghost">⟵ HOME</button>
       </div>
     </div>
 
@@ -355,6 +393,6 @@
   </script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script type="module" src="game.js?v=1"></script>
+  <script type="module" src="game.js?v=2"></script>
 </body>
 </html>

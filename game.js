@@ -525,20 +525,79 @@ function showResult() {
   SFX.complete();
   const total = State.correct + State.wrong;
   const pct = total > 0 ? (State.correct / total) * 100 : 0;
+  const pctRound = Math.round(pct);
   let rank = '';
   let trophy = '';
-  if (pct >= 90) { rank = '★ HAFIDZ MUDA ★'; trophy = '🏆'; }
-  else if (pct >= 75) { rank = '◆ MAHIR'; trophy = '🥇'; }
-  else if (pct >= 60) { rank = '▲ BERKEMBANG'; trophy = '🥈'; }
-  else               { rank = '▷ TERUS BERLATIH'; trophy = '📖'; }
+  if (pct >= 90) { rank = 'HAFIDZ MUDA'; trophy = '🏆'; }
+  else if (pct >= 75) { rank = 'MAHIR'; trophy = '🥇'; }
+  else if (pct >= 60) { rank = 'BERKEMBANG'; trophy = '🥈'; }
+  else               { rank = 'TERUS BERLATIH'; trophy = '📖'; }
 
-  $('result-trophy').textContent = trophy;
-  $('result-score').textContent = State.score;
-  $('stat-correct').textContent = State.correct;
-  $('stat-wrong').textContent = State.wrong;
-  $('stat-total').textContent = total;
-  $('result-rank').textContent = rank;
+  const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const result = {
+    score: State.score, correct: State.correct, wrong: State.wrong, total,
+    lafadz: State.queue.length, rank, trophy, date: dateStr,
+  };
+  // Simpan sesi terakhir untuk halaman Kartu Poin (kartu.html)
+  try { localStorage.setItem('tajwid-last-result', JSON.stringify(result)); } catch (e) {}
+
+  // Isi kartu poin (ala My Nahwu)
+  $('kp-date').textContent = dateStr;
+  $('kp-rank').textContent = '★ ' + rank;
+  $('kp-score').textContent = 'SKOR ' + State.score.toLocaleString('id-ID');
+  $('kp-lafadz').textContent = State.queue.length;
+  $('kp-accuracy').textContent = pctRound + '%';
+  $('kp-correct').textContent = State.correct;
+  $('kp-wrong').textContent = State.wrong;
   Screens.go('result');
+}
+
+// ---- BAGIKAN KARTU POIN (render kartu jadi PNG) ----
+async function shareCard() {
+  const btn = $('btn-share-card');
+  const total = State.correct + State.wrong;
+  const pct = total > 0 ? Math.round(State.correct / total * 100) : 0;
+  const rank = ($('kp-rank') && $('kp-rank').textContent) || '';
+  const shareText =
+    '🕌 TAJWID AI — AMOGENZ\n\n' +
+    '★ Pangkat: ' + rank.replace(/^★\s*/, '') + '\n' +
+    'Skor: ' + State.score.toLocaleString('id-ID') + '\n' +
+    '✅ Benar: ' + State.correct + '/' + total + '  ❌ Salah: ' + State.wrong + '\n' +
+    'Akurasi: ' + pct + '%\n\n' +
+    '🔗 Coba juga di tajwid.amogenz.xyz';
+
+  if (btn) btn.textContent = '⏳ Proses...';
+  try {
+    if (typeof html2canvas !== 'undefined') {
+      const canvas = await html2canvas($('poin-card'), { backgroundColor: null, scale: 2, useCORS: true, logging: false });
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (blob) {
+        const file = new File([blob], 'tajwid-ai-kartu-poin.png', { type: 'image/png' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Tajwid AI — Kartu Poin', text: shareText, files: [file] });
+          if (btn) btn.textContent = '📤 BAGIKAN KARTU';
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'tajwid-ai-kartu-poin.png'; a.click();
+        URL.revokeObjectURL(url);
+        if (btn) btn.textContent = '📤 BAGIKAN KARTU';
+        return;
+      }
+    }
+  } catch (e) {}
+
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Tajwid AI', text: shareText }); }
+    catch (e) {}
+  } else {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      alert('✅ Hasil disalin ke clipboard!');
+    } catch (e) { alert(shareText); }
+  }
+  if (btn) btn.textContent = '📤 BAGIKAN KARTU';
 }
 
 // ---- PAUSE / RESUME ----
@@ -594,6 +653,10 @@ $('btn-quit').addEventListener('click', () => {
 });
 $('btn-next').addEventListener('click', () => {
   advance();
+});
+$('btn-share-card').addEventListener('click', () => {
+  SFX.click();
+  shareCard();
 });
 $('btn-replay').addEventListener('click', () => {
   SFX.click();
