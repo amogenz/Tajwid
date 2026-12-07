@@ -637,5 +637,29 @@ document.body.addEventListener('touchmove', e => {
   }
 }, { passive: false });
 
+// ---- TEMA: Editman (default) + Pixel lama ----
+// Tema disimpan di localStorage ('tajwid-theme') dan diterapkan
+// sebelum render oleh skrip awal di <head> index.html.
+const THEMES = ['terang', 'gelap', 'pekat', 'hitam', 'pixel'];
+const THEME_META_COLOR = {
+  terang: '#faf6ea', gelap: '#0e0f0a', pekat: '#0d0d0c',
+  hitam: '#000000', pixel: '#0a0e1a',
+};
+function applyTheme(name) {
+  if (!THEMES.includes(name)) name = 'terang';
+  document.documentElement.setAttribute('data-theme', name);
+  try { localStorage.setItem('tajwid-theme', name); } catch (e) {}
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) meta.setAttribute('content', THEME_META_COLOR[name]);
+  document.querySelectorAll('.theme-picker button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === name);
+  });
+}
+document.querySelectorAll('.theme-picker button').forEach(btn => {
+  btn.addEventListener('click', () => { SFX.click(); applyTheme(btn.dataset.theme); });
+});
+// Sinkronkan pemilih + meta dengan tema yang sudah diterapkan skrip awal.
+applyTheme(document.documentElement.getAttribute('data-theme') || 'terang');
+
 // ---- INIT SPLASH ----
 Screens.go('splash');

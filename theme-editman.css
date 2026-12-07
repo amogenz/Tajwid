@@ -1,0 +1,340 @@
+/* ================================================
+   TAJWID AI — Tema Editman (default) + Pixel lama
+   Token disalin persis dari CSS editman.store.
+   Tema Pixel = gaya lama (style.css apa adanya).
+   Tema Editman menimpa lewat variabel + override
+   di bawah, hanya saat data-theme BUKAN pixel.
+   ================================================ */
+
+/* ---- Token Editman: Terang (default, juga fallback :root) ---- */
+:root,
+html[data-theme="terang"] {
+  color-scheme: light;
+  --em-bg: #faf6ea; --em-surface: #fff; --em-surface-2: #f3eedd;
+  --em-ink: #1f2416; --em-ink-soft: #565b47;
+  --em-line: rgba(31,36,22,.12); --em-line-strong: rgba(31,36,22,.22);
+  --em-moss: #b7c58f; --em-moss-soft: #e6ecd2; --em-moss-strong: #4e5d33;
+  --em-bark: #7a4a10; --em-bark-soft: #f1e3c4; --em-dusk: #e9dde4;
+  --em-accent: #b8321c; --em-accent-hover: #9f2914; --em-on-accent: #fff;
+  --em-focus: #b8321c; --em-danger: #b8321c; --em-danger-soft: #fde9e2;
+  --em-shadow-sm: 0 1px 2px rgba(31,36,22,.06);
+  --em-shadow-md: 0 1px 2px rgba(31,36,22,.05), 0 12px 32px -16px rgba(31,36,22,.22);
+  --em-shadow-lg: 0 2px 4px rgba(31,36,22,.05), 0 28px 60px -28px rgba(31,36,22,.35);
+}
+
+/* ---- Token Editman: Gelap ---- */
+html[data-theme="gelap"] {
+  color-scheme: dark;
+  --em-bg: #0e0f0a; --em-surface: #171912; --em-surface-2: #1e2117;
+  --em-ink: #f3eed9; --em-ink-soft: #bdb9a2;
+  --em-line: rgba(243,238,217,.10); --em-line-strong: rgba(243,238,217,.20);
+  --em-moss: #8a9b5f; --em-moss-soft: #262c1b; --em-moss-strong: #bccf8c;
+  --em-bark: #d39a4b; --em-bark-soft: #2c2416; --em-dusk: #2a2329;
+  --em-accent: #c2361f; --em-accent-hover: #d6452c; --em-on-accent: #fff;
+  --em-focus: #f0b45a; --em-danger: #ff8f75; --em-danger-soft: #3a1d16;
+  --em-shadow-sm: 0 1px 2px rgba(0,0,0,.30);
+  --em-shadow-md: 0 1px 2px rgba(0,0,0,.30), 0 12px 32px -16px rgba(0,0,0,.60);
+  --em-shadow-lg: 0 2px 4px rgba(0,0,0,.30), 0 28px 60px -28px rgba(0,0,0,.80);
+}
+
+/* ---- Token Editman: Pekat ---- */
+html[data-theme="pekat"] {
+  color-scheme: dark;
+  --em-bg: #0d0d0c; --em-surface: #151514; --em-surface-2: #1d1d1b;
+  --em-ink: #f3eed9; --em-ink-soft: #bdb9a2;
+  --em-line: rgba(255,255,255,.09); --em-line-strong: rgba(255,255,255,.18);
+  --em-moss: #8a9b5f; --em-moss-soft: #1f2318; --em-moss-strong: #bccf8c;
+  --em-bark: #d39a4b; --em-bark-soft: #241e14; --em-dusk: #211d21;
+  --em-accent: #c2361f; --em-accent-hover: #d6452c; --em-on-accent: #fff;
+  --em-focus: #f0b45a; --em-danger: #ff8f75; --em-danger-soft: #331a14;
+  --em-shadow-sm: 0 1px 2px rgba(0,0,0,.30);
+  --em-shadow-md: 0 1px 2px rgba(0,0,0,.30), 0 12px 32px -16px rgba(0,0,0,.60);
+  --em-shadow-lg: 0 2px 4px rgba(0,0,0,.30), 0 28px 60px -28px rgba(0,0,0,.80);
+}
+
+/* ---- Token Editman: Hitam ---- */
+html[data-theme="hitam"] {
+  color-scheme: dark;
+  --em-bg: #000; --em-surface: #0d0d0d; --em-surface-2: #161616;
+  --em-ink: #f3eed9; --em-ink-soft: #bdb9a2;
+  --em-line: rgba(255,255,255,.11); --em-line-strong: rgba(255,255,255,.20);
+  --em-moss: #8a9b5f; --em-moss-soft: #171a12; --em-moss-strong: #bccf8c;
+  --em-bark: #d39a4b; --em-bark-soft: #1c170f; --em-dusk: #1a161a;
+  --em-accent: #c2361f; --em-accent-hover: #d6452c; --em-on-accent: #fff;
+  --em-focus: #f0b45a; --em-danger: #ff8f75; --em-danger-soft: #2c1712;
+  --em-shadow-sm: 0 1px 2px rgba(0,0,0,.30);
+  --em-shadow-md: 0 0 0 1px rgba(255,255,255,.04);
+  --em-shadow-lg: 0 0 0 1px rgba(255,255,255,.06), 0 24px 48px -24px rgba(0,0,0,.90);
+}
+
+/* ============================================================
+   OVERRIDE — hanya saat tema BUKAN pixel.
+   Variabel dasar style.css dipetakan ke token Editman,
+   lalu komponen pixel (radius 0, bayangan kotak keras,
+   scanlines, starfield) diganti gaya Editman.
+   ============================================================ */
+html:not([data-theme="pixel"]) {
+  /* petakan variabel lama -> token Editman */
+  --bg: var(--em-bg); --bg2: var(--em-surface-2); --panel: var(--em-surface);
+  --border: var(--em-line); --border-hi: var(--em-line-strong);
+  --green: var(--em-moss-strong); --green-d: var(--em-moss);
+  --red: var(--em-danger);
+  --gold: var(--em-bark); --gold-d: var(--em-bark);
+  --blue: var(--em-moss-strong); --purple: var(--em-moss-strong);
+  --cyan: var(--em-moss-strong);
+  --white: var(--em-ink); --muted: var(--em-ink-soft);
+  --arabic-color: var(--em-bark);
+  --radius: 24px; --card-shadow: var(--em-shadow-md);
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --pixel: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vt: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html:not([data-theme="pixel"]) body {
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  image-rendering: auto;
+}
+
+/* matikan hiasan pixel */
+html:not([data-theme="pixel"]) .scanlines,
+html:not([data-theme="pixel"]) #starfield { display: none; }
+html:not([data-theme="pixel"]) .logo-glow { display: none; }
+
+/* HUD atas + layar splash: latar hardcoded gelap di style.css */
+html:not([data-theme="pixel"]) .hud {
+  background: var(--em-bg);
+  border-bottom: 1px solid var(--em-line);
+  box-shadow: none;
+}
+html:not([data-theme="pixel"]) #splash-screen { background: var(--em-bg); }
+
+/* judul + teks */
+html:not([data-theme="pixel"]) .title-line1,
+html:not([data-theme="pixel"]) .title-line2 {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: clamp(40px, 11vw, 54px);
+  letter-spacing: 0;
+  text-shadow: none;
+  color: var(--em-ink);
+}
+html:not([data-theme="pixel"]) .title-line2 { color: var(--em-moss-strong); }
+html:not([data-theme="pixel"]) .game-subtitle { color: var(--em-ink-soft); font-size: 15px; }
+html:not([data-theme="pixel"]) .game-subtitle .brand { color: var(--em-moss-strong); }
+html:not([data-theme="pixel"]) .splash-arabic,
+html:not([data-theme="pixel"]) .howto-arabic {
+  font-size: 24px; color: var(--em-bark); text-shadow: none;
+}
+html:not([data-theme="pixel"]) .version-tag { color: var(--em-ink-soft); font-size: 13px; }
+html:not([data-theme="pixel"]) .logo-pixel-frame {
+  border: 1px solid var(--em-line-strong); border-radius: 24px;
+  background: var(--em-surface-2); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .logo-icon { color: var(--em-moss-strong); text-shadow: none; }
+
+/* tombol */
+html:not([data-theme="pixel"]) .pixel-btn {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 16px; font-weight: 800; letter-spacing: 0;
+  padding: 0 20px; height: 56px; line-height: 56px;
+  border-radius: 16px; max-width: 320px;
+}
+html:not([data-theme="pixel"]) .pixel-btn--primary {
+  background: var(--em-accent); color: var(--em-on-accent);
+  box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .pixel-btn--primary:hover { box-shadow: var(--em-shadow-sm); }
+html:not([data-theme="pixel"]) .pixel-btn--secondary {
+  background: var(--em-surface); color: var(--em-ink);
+  border: 1px solid var(--em-line-strong); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .pixel-btn--ghost {
+  background: transparent; color: var(--em-ink-soft);
+  border: 1px solid var(--em-line); box-shadow: none;
+}
+html:not([data-theme="pixel"]) .pixel-btn--correct {
+  background: var(--em-moss-strong) !important; color: var(--em-bg) !important;
+  box-shadow: var(--em-shadow-sm) !important;
+}
+html:not([data-theme="pixel"]) .pixel-btn--wrong {
+  background: var(--em-danger) !important; color: #fff !important;
+  box-shadow: var(--em-shadow-sm) !important;
+}
+
+/* kartu & panel */
+html:not([data-theme="pixel"]) .q-card,
+html:not([data-theme="pixel"]) .panel-window,
+html:not([data-theme="pixel"]) .explanation-box {
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: 24px;
+  box-shadow: var(--em-shadow-md);
+}
+html:not([data-theme="pixel"]) .panel-window > .pixel-btn { border-top: 1px solid var(--em-line); border-radius: 0 0 24px 24px; }
+html:not([data-theme="pixel"]) .panel-titlebar {
+  background: var(--em-surface-2); border-bottom: 1px solid var(--em-line);
+  font-family: "Figtree", system-ui, sans-serif; font-weight: 800; font-size: 16px;
+  border-radius: 24px 24px 0 0;
+}
+html:not([data-theme="pixel"]) .panel-close {
+  background: var(--em-surface); border: 1px solid var(--em-line);
+  border-radius: 999px; color: var(--em-ink);
+}
+html:not([data-theme="pixel"]) .q-label { color: var(--em-ink-soft); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+html:not([data-theme="pixel"]) .q-text { font-size: 18px; font-weight: 700; color: var(--em-ink); }
+html:not([data-theme="pixel"]) .howto-num {
+  background: var(--em-moss-soft); color: var(--em-moss-strong);
+  border-radius: 999px;
+}
+html:not([data-theme="pixel"]) .howto-item p { color: var(--em-ink); }
+html:not([data-theme="pixel"]) .c-green { color: var(--em-moss-strong); }
+
+/* HUD game */
+html:not([data-theme="pixel"]) .hud-btn {
+  background: var(--em-surface); border: 1px solid var(--em-line-strong);
+  border-radius: 14px; color: var(--em-ink); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .progress-bar-track { background: var(--em-surface-2); border-radius: 999px; }
+html:not([data-theme="pixel"]) .progress-bar-fill { background: var(--em-moss-strong); }
+html:not([data-theme="pixel"]) .progress-label { color: var(--em-ink-soft); font-size: 12px; font-weight: 700; }
+html:not([data-theme="pixel"]) .score-display {
+  background: var(--em-surface); border: 1px solid var(--em-line-strong);
+  border-radius: 999px; color: var(--em-ink); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .score-icon { color: var(--em-bark); }
+html:not([data-theme="pixel"]) .step-badge {
+  font-size: 13px; font-weight: 800; letter-spacing: 0;
+  color: var(--em-moss-strong); background: var(--em-moss-soft);
+  border: 0; border-radius: 999px; padding: 7px 14px;
+}
+html:not([data-theme="pixel"]) .arabic-word {
+  font-size: clamp(32px, 8vw, 44px); color: var(--em-bark);
+  text-shadow: none; padding: 12px 20px;
+  border: 1px solid var(--em-line); border-radius: 24px;
+  background: var(--em-surface); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .combo-flash {
+  font-family: "Figtree", system-ui, sans-serif; font-weight: 800;
+  font-size: 20px; color: var(--em-bark); text-shadow: none;
+}
+
+/* opsi jawaban */
+html:not([data-theme="pixel"]) .opt-btn {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 16px; font-weight: 700;
+  padding: 16px; text-align: left;
+  background: var(--em-surface); color: var(--em-ink);
+  border: 1px solid var(--em-line-strong); border-radius: 16px;
+  box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .opt-letter {
+  color: var(--em-ink-soft);
+  font-family: "Figtree", system-ui, sans-serif; font-size: 13px; font-weight: 800;
+}
+html:not([data-theme="pixel"]) .opt-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--em-moss-strong);
+  box-shadow: var(--em-shadow-md);
+  background: var(--em-surface-2);
+}
+html:not([data-theme="pixel"]) .opt-btn.correct {
+  border-color: var(--em-moss-strong); background: var(--em-moss-soft);
+  color: var(--em-ink); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .opt-btn.wrong {
+  border-color: var(--em-danger); background: var(--em-danger-soft);
+  color: var(--em-ink); box-shadow: var(--em-shadow-sm);
+}
+html:not([data-theme="pixel"]) .opt-btn.pixel-btn--disabled { opacity: .55; box-shadow: none; }
+
+/* penjelasan */
+html:not([data-theme="pixel"]) .expl-header { font-size: 13px; font-weight: 800; letter-spacing: .06em; }
+html:not([data-theme="pixel"]) .expl-header.correct { color: var(--em-moss-strong); }
+html:not([data-theme="pixel"]) .expl-header.wrong { color: var(--em-danger); }
+html:not([data-theme="pixel"]) #expl-text { color: var(--em-ink); }
+html:not([data-theme="pixel"]) .explanation-box p { color: var(--em-ink); }
+
+/* hasil & milestone */
+html:not([data-theme="pixel"]) .result-title {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 34px; text-shadow: none; color: var(--em-ink);
+}
+html:not([data-theme="pixel"]) .result-score-num {
+  font-size: 52px; font-weight: 900; color: var(--em-accent); text-shadow: none;
+}
+html:not([data-theme="pixel"]) .result-score-label { color: var(--em-ink-soft); }
+html:not([data-theme="pixel"]) .stat-box {
+  background: var(--em-surface-2); border: 1px solid var(--em-line);
+  border-radius: 16px; box-shadow: none;
+}
+html:not([data-theme="pixel"]) .stat-label { color: var(--em-ink-soft); }
+html:not([data-theme="pixel"]) .result-rank {
+  background: var(--em-bark-soft); color: var(--em-bark);
+  border-radius: 999px; font-weight: 800;
+}
+html:not([data-theme="pixel"]) .milestone-card {
+  background: var(--em-surface); border: 1px solid var(--em-line);
+  border-radius: 24px; box-shadow: var(--em-shadow-lg);
+  image-rendering: auto;
+}
+html:not([data-theme="pixel"]) .milestone-card.milestone-senior,
+html:not([data-theme="pixel"]) .milestone-card.milestone-pelajar,
+html:not([data-theme="pixel"]) .milestone-card.milestone-belajar { border-color: var(--em-line); box-shadow: var(--em-shadow-lg); }
+html:not([data-theme="pixel"]) .milestone-pangkat {
+  font-family: "Figtree", system-ui, sans-serif; font-size: 15px; font-weight: 800;
+  letter-spacing: .04em; color: var(--em-ink);
+}
+html:not([data-theme="pixel"]) .milestone-word { color: var(--em-bark); }
+html:not([data-theme="pixel"]) .milestone-pesan {
+  font-family: "Figtree", system-ui, sans-serif; font-size: 15px; color: var(--em-ink);
+}
+html:not([data-theme="pixel"]) .milestone-stats {
+  background: var(--em-surface-2); border: 1px solid var(--em-line); border-radius: 16px;
+}
+html:not([data-theme="pixel"]) .ms-stat span {
+  font-family: "Figtree", system-ui, sans-serif; font-size: 22px; font-weight: 800;
+}
+html:not([data-theme="pixel"]) .ms-stat small {
+  font-family: "Figtree", system-ui, sans-serif; font-size: 11px; font-weight: 700;
+  color: var(--em-ink-soft);
+}
+html:not([data-theme="pixel"]) .ms-divider { background: var(--em-line); }
+html:not([data-theme="pixel"]) .ms-star { color: var(--em-line-strong); }
+html:not([data-theme="pixel"]) .ms-star--lit { color: var(--em-bark); text-shadow: none; }
+html:not([data-theme="pixel"]) .ms-correct span { color: var(--em-moss-strong); }
+html:not([data-theme="pixel"]) .ms-wrong span { color: var(--em-danger); }
+html:not([data-theme="pixel"]) .milestone-brand {
+  font-family: "Figtree", system-ui, sans-serif; font-size: 11px; font-weight: 700;
+  color: var(--em-ink-soft);
+}
+html:not([data-theme="pixel"]) .pause-score { color: var(--em-ink); }
+
+/* ---- Pemilih tema (dipakai di splash + jeda) ---- */
+.theme-picker {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px; margin: 16px auto 0; padding: 6px;
+  background: var(--em-surface-2, rgba(128,128,128,.14));
+  border: 1px solid var(--em-line, rgba(128,128,128,.25));
+  border-radius: 999px; max-width: 340px;
+}
+.theme-picker-label {
+  font-size: 11px; font-weight: 800; letter-spacing: .08em;
+  color: var(--em-ink-soft, inherit); padding: 0 4px 0 8px;
+}
+.theme-picker button {
+  border: 0; background: transparent; cursor: pointer;
+  font-family: "Figtree", system-ui, sans-serif; font-size: 13px; font-weight: 700;
+  color: var(--em-ink-soft, inherit); padding: 8px 11px; border-radius: 999px;
+}
+.theme-picker button.active {
+  background: var(--em-surface, #fff); color: var(--em-ink, #1f2416);
+  box-shadow: var(--em-shadow-sm, 0 1px 2px rgba(0,0,0,.2));
+}
+/* di tema Pixel, pemilih tetap tampil rapi di atas dasar pixel */
+html[data-theme="pixel"] .theme-picker { background: #131c2e; border: 1px solid #2a3a5c; }
+html[data-theme="pixel"] .theme-picker-label { color: #5a7099; }
+html[data-theme="pixel"] .theme-picker button { color: #5a7099; font-family: "BerlinSansFB", monospace; font-size: 11px; }
+html[data-theme="pixel"] .theme-picker button.active { background: #1a2438; color: #e8f0ff; box-shadow: none; }

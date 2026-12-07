@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" prefix="og: https://ogp.me/ns#">
+<html lang="id" data-theme="terang" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -12,7 +12,7 @@
   <meta name="keywords" content="belajar tajwid, game tajwid, kuis tajwid, ilmu tajwid, hukum bacaan Al-Quran, tajwid interaktif, latihan tajwid, makhraj huruf, tajwid online, belajar Al-Quran, tajwid AI, amogenz, game islami, kuis islam" />
   <meta name="author" content="Amogenz" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#faf6ea" id="meta-theme-color" />
   <meta name="application-name" content="Tajwid AI" />
   <link rel="canonical" href="https://tajwid.amogenz.xyz/" />
 
@@ -127,10 +127,20 @@
   <!-- ═══════════════════════════════════════════
        ASSETS
   ═══════════════════════════════════════════ -->
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="theme-editman.css?v=1" />
+  <script>
+    /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
+    try {
+      var _t = localStorage.getItem('tajwid-theme');
+      if (['terang','gelap','pekat','hitam','pixel'].indexOf(_t) > -1) {
+        document.documentElement.setAttribute('data-theme', _t);
+      }
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Naskh+Arabic:wght@400;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Lilita+One&family=Press+Start+2P&family=Noto+Naskh+Arabic:wght@400;600;700&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
 </head>
@@ -169,6 +179,14 @@
         <button id="btn-info" class="pixel-btn pixel-btn--secondary">
           <span class="btn-text">? CARA MAIN</span>
         </button>
+        <div class="theme-picker" role="group" aria-label="Pilih tema">
+          <span class="theme-picker-label">TEMA</span>
+          <button type="button" data-theme="terang" class="active">Terang</button>
+          <button type="button" data-theme="gelap">Gelap</button>
+          <button type="button" data-theme="pekat">Pekat</button>
+          <button type="button" data-theme="hitam">Hitam</button>
+          <button type="button" data-theme="pixel">Pixel</button>
+        </div>
         <div class="version-tag">v1.0 · 14 Maqta' · 24 Lafadz</div>
       </div>
     </div>
@@ -265,6 +283,14 @@
   <p class="pause-score">Skor kamu: <span id="pause-score-val">0</span></p>
   <button id="btn-resume" class="pixel-btn pixel-btn--primary">▶ LANJUTKAN</button>
   <button id="btn-quit" class="pixel-btn pixel-btn--ghost">⟵ KELUAR</button>
+  <div class="theme-picker" role="group" aria-label="Pilih tema">
+    <span class="theme-picker-label">TEMA</span>
+    <button type="button" data-theme="terang" class="active">Terang</button>
+    <button type="button" data-theme="gelap">Gelap</button>
+    <button type="button" data-theme="pekat">Pekat</button>
+    <button type="button" data-theme="hitam">Hitam</button>
+    <button type="button" data-theme="pixel">Pixel</button>
+  </div>
 
 <a href="https://amogenz.xyz" target="_blank" class="pixel-btn pixel-btn--secondary amogenz-link">
   <i class="fas fa-globe"></i> AMOGENZ
@@ -329,6 +355,6 @@
   </script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script type="module" src="game.js"></script>
+  <script type="module" src="game.js?v=1"></script>
 </body>
 </html>
