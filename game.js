@@ -139,6 +139,8 @@ const State = {
   milestoneCorrect: 0,   // correct count within current 6-step block
   milestoneWrong: 0,     // wrong count within current 6-step block
   faseStartScore: 0,     // skor saat fase (lafadz) ini dimulai
+  lastChosen: null,      // jawaban user di langkah terakhir (untuk Lapor)
+  lastOptions: null,     // opsi tampil (sudah diacak) di langkah terakhir
 
   init() {
     // Flatten DB into queue: each lafadz as one unit with its steps
@@ -266,6 +268,8 @@ async function handleAnswer(chosen, correct, explanation, allOpts) {
 
   const isCorrect = chosen === correct;
   State.stepsPlayed++;
+  State.lastChosen = chosen;
+  State.lastOptions = allOpts;
 
   // Find and mark buttons
   const btns = $('options-area').querySelectorAll('.opt-btn');
@@ -374,6 +378,55 @@ function transitionCard(cb) {
     arabic.style.opacity = '1';
     arabic.style.transform = 'translateY(0)';
   }, 220);
+}
+
+// ---- LAPORKAN SOAL (pola My Nahwu: pratinjau -> salin -> DM IG @nahwuos) ----
+let generatedReportText = '';
+function openReportModal() {
+  const item = State.currentItem;
+  const step = State.currentStep;
+  if (!item || !step) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const opts = State.lastOptions || step.options || [];
+  const optsText = opts.map((o, i) => `${letters[i]}. ${o}`).join('\n');
+  generatedReportText =
+    'LAPORAN SOAL — TAJWID AI\n' +
+    '----------------------------------\n' +
+    `Lafadz: ${item.word} (Fase ${State.qIndex + 1} dari ${State.queue.length})\n` +
+    `Langkah: ${State.stepIndex + 1}/6\n` +
+    `Pertanyaan: ${step.question}\n` +
+    `Opsi:\n${optsText}\n` +
+    `Jawaban benar: ${step.correct}\n` +
+    `Jawaban saya: ${State.lastChosen || '-'}\n` +
+    '----------------------------------\n' +
+    'Dikirim dari Tajwid AI (tajwid.amogenz.xyz)';
+  $('report-preview-text').textContent = generatedReportText;
+  const overlay = $('report-overlay');
+  overlay.classList.remove('hidden');
+  overlay.classList.add('show');
+}
+function closeReportModal() {
+  const overlay = $('report-overlay');
+  overlay.classList.remove('show');
+  overlay.classList.add('hidden');
+}
+async function executeSendReport() {
+  if (!generatedReportText) return;
+  // Salin otomatis ke clipboard HP user
+  try {
+    await navigator.clipboard.writeText(generatedReportText);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = generatedReportText;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+  }
+  showComboFlash(ICO.check + ' LAPORAN DISALIN');
+  closeReportModal();
+  // Direct ke DM Instagram @nahwuos — user tinggal tempel (paste) laporannya
+  setTimeout(() => { window.open('https://ig.me/m/nahwuos', '_blank'); }, 400);
 }
 
 // ---- CARD FASE (setiap selesai 1 lafadz / 6 langkah) ----
@@ -642,6 +695,22 @@ $('btn-quit').addEventListener('click', () => {
 });
 $('btn-next').addEventListener('click', () => {
   advance();
+});
+// ---- LAPORAN SOAL ----
+$('btn-report').addEventListener('click', () => {
+  SFX.click();
+  openReportModal();
+});
+$('btn-cancel-report').addEventListener('click', () => {
+  SFX.click();
+  closeReportModal();
+});
+$('btn-submit-report').addEventListener('click', () => {
+  SFX.click();
+  executeSendReport();
+});
+$('report-overlay').addEventListener('click', (e) => {
+  if (e.target === $('report-overlay')) closeReportModal();
 });
 $('btn-share-card').addEventListener('click', () => {
   SFX.click();

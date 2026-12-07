@@ -10,7 +10,7 @@
        sebelum stylesheet sempat dimuat saat pindah halaman. -->
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=4" />
+  <link rel="stylesheet" href="kartu-poin.css?v=5" />
   <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -34,7 +34,7 @@
     <div id="wrapped-content" style="margin-top:16px">
       <div class="wrapped">
         <div class="wrapped-cover">
-          <div class="eyebrow">Tajwid Wrapped · <span id="w-date">—</span></div>
+          <div class="eyebrow">Tajwid Wrapped</div>
           <h2>Rangkuman<br />Permainanmu</h2>
           <p id="w-sub">—</p>
           <div class="big-score" id="w-score">0</div>
@@ -154,7 +154,6 @@
       var totalFase = saved.totalFase || 26;
       var totalSteps = saved.totalSteps || 156;
       var selesai = saved.selesai !== false;
-      $('w-date').textContent = saved.date;
       $('w-sub').textContent = selesai
         ? 'Satu sesi penuh, ' + totalFase + ' lafadz, ' + totalSteps + ' langkah.'
         : 'Fase ' + fase + ' dari ' + totalFase + ' · ' + saved.total + ' dari ' + totalSteps + ' langkah — lanjutkan mainmu.';

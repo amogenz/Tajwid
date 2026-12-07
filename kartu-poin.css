@@ -59,9 +59,10 @@
   font-size: 11px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 .rc-user-details { flex: 1; min-width: 0; }
-.rc-main-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.rc-name-box h4 { font-size: 15px; font-weight: 700; color: var(--em-ink, #1f2416); white-space: nowrap; }
-.rc-name-box span { font-size: 11px; color: var(--em-ink-soft, #565b47); white-space: nowrap; }
+.rc-main-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rc-name-box { min-width: 0; }
+.rc-name-box h4 { font-size: 15px; font-weight: 700; color: var(--em-ink, #1f2416); overflow-wrap: break-word; }
+.rc-name-box span { font-size: 11px; color: var(--em-ink-soft, #565b47); overflow-wrap: break-word; }
 .rc-rank-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 .rc-rank-pill {
   background: var(--em-moss-strong, #4e5d33); color: var(--em-bg, #faf6ea);
@@ -194,10 +195,11 @@ a.pixel-btn {
   background: linear-gradient(160deg, var(--em-moss-strong, #4e5d33), var(--em-accent, #b8321c) 130%);
   color: #fff; padding: 28px 20px 24px;
 }
-.wrapped-cover .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; padding-right: 56px; /* tombol gear di kanan atas */ }
+.wrapped-cover .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .9; padding-right: 56px; /* tombol gear di kanan atas */ }
 .wrapped-cover h2 {
   font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-size: 38px; line-height: 1.05; margin: 8px 0 4px; font-weight: 400;
+  font-size: clamp(30px, 9vw, 38px); line-height: 1.05; margin: 8px 0 4px; font-weight: 400;
+  overflow-wrap: break-word;
 }
 .wrapped-cover p { font-size: 14px; opacity: .92; }
 .wrapped-cover .big-score { font-size: 64px; font-weight: 900; line-height: 1; margin-top: 16px; }
@@ -328,3 +330,33 @@ a.pixel-btn {
   font-size: 36px; color: rgba(255,255,255,.9);
   position: relative; z-index: 1;
 }
+
+/* ---------- Laporkan Soal (kirim ke IG @nahwuos, pola My Nahwu) ---------- */
+.report-link-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; margin-top: 10px; padding: 10px;
+  background: transparent; border: 1px dashed var(--em-line, rgba(31,36,22,.25));
+  border-radius: 12px; color: var(--em-ink-soft, #565b47);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.report-link-btn svg { width: 16px; height: 16px; }
+.report-link-btn:active { transform: scale(.98); }
+.report-card {
+  width: 100%; max-width: 420px; text-align: left;
+  max-height: calc(100vh - 48px); overflow-y: auto;
+}
+.report-card h3 { font-size: 18px; font-weight: 800; margin: 0; }
+.report-desc { font-size: 13px; opacity: .85; margin: 6px 0 12px; }
+.report-preview {
+  background: var(--em-surface-2, #f3eedd); border-radius: 12px;
+  padding: 12px 14px; margin: 0 0 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+  max-height: 240px; overflow-y: auto;
+}
+.report-tip {
+  font-size: 12px; opacity: .8; margin: 0 0 14px;
+  background: var(--em-moss-soft, #e6ecd2); border-radius: 10px; padding: 10px 12px;
+}
+.report-actions { display: flex; gap: 8px; }
+.report-actions .pixel-btn { flex: 1; }
