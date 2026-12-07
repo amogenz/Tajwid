@@ -194,7 +194,7 @@ a.pixel-btn {
   background: linear-gradient(160deg, var(--em-moss-strong, #4e5d33), var(--em-accent, #b8321c) 130%);
   color: #fff; padding: 28px 20px 24px;
 }
-.wrapped-cover .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.wrapped-cover .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; padding-right: 56px; /* tombol gear di kanan atas */ }
 .wrapped-cover h2 {
   font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
   font-size: 38px; line-height: 1.05; margin: 8px 0 4px; font-weight: 400;
@@ -224,3 +224,107 @@ a.pixel-btn {
 }
 .wrapped-empty { text-align: center; padding: 48px 20px; }
 .wrapped-empty p { color: var(--em-ink-soft, #565b47); margin: 12px 0 20px; }
+
+/* ---------- Poster Bagikan QHD 1440x2560 (ala Spotify Wrapped) ---------- */
+/* Node di luar layar (left -20000px), di-render html2canvas skala 1. */
+.share-poster {
+  position: fixed; left: -20000px; top: 0;
+  width: 1440px; height: 2560px;
+  padding: 110px 110px 96px;
+  display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #4e5d33 0%, #6d7f45 42%, #b8321c 100%);
+  color: #fff;
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.sp-watermark {
+  position: absolute; right: -200px; bottom: -200px;
+  width: 900px; height: 900px;
+  color: #fff; opacity: .07;
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+.sp-watermark svg { width: 100%; height: 100%; }
+.sp-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: relative; z-index: 1;
+}
+.sp-eyebrow {
+  font-size: 34px; font-weight: 800; letter-spacing: 5px;
+  color: rgba(255,255,255,.88); padding-top: 12px;
+}
+.sp-brand {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 56px; letter-spacing: 1px; color: #fff;
+}
+.sp-title {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 120px; font-weight: 400; line-height: 1.02;
+  margin: 64px 0 0; position: relative; z-index: 1;
+}
+.sp-sub {
+  font-size: 38px; font-weight: 600; color: rgba(255,255,255,.92);
+  margin: 28px 0 0; position: relative; z-index: 1;
+}
+.sp-score {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 340px; font-weight: 400; line-height: .95;
+  margin: 48px 0 0; position: relative; z-index: 1;
+}
+.sp-score-label {
+  font-size: 40px; font-weight: 800; letter-spacing: 9px;
+  color: rgba(255,255,255,.92); margin-top: 18px;
+  position: relative; z-index: 1;
+}
+.sp-rank-row {
+  display: flex; align-items: center; gap: 48px;
+  margin-top: 56px; position: relative; z-index: 1;
+}
+.sp-trophy { width: 150px; height: 150px; color: #f5c542; flex: none; }
+.sp-trophy svg { width: 100%; height: 100%; }
+.sp-rank {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 104px; font-weight: 400; line-height: 1;
+}
+.sp-badge {
+  display: inline-block; margin-top: 22px;
+  background: #fff; color: #b8321c;
+  font-size: 34px; font-weight: 800; letter-spacing: 2px;
+  padding: 14px 32px; border-radius: 999px;
+}
+.sp-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+  margin-top: 56px; position: relative; z-index: 1;
+}
+.sp-stat {
+  background: rgba(255,255,255,.13);
+  border-radius: 36px; padding: 44px 48px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sp-stat small {
+  font-size: 30px; font-weight: 800; letter-spacing: 2px;
+  color: rgba(255,255,255,.85);
+}
+.sp-stat span {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 118px; font-weight: 400; line-height: 1;
+}
+.sp-quote {
+  margin-top: 56px;
+  border: 3px dashed rgba(255,255,255,.65);
+  border-radius: 36px; padding: 44px 48px; text-align: center;
+  position: relative; z-index: 1;
+}
+.sp-arabic {
+  font-family: "Noto Naskh Arabic", serif;
+  font-size: 62px; font-weight: 700; line-height: 1.5;
+  margin: 0;
+}
+.sp-translation { font-size: 36px; color: rgba(255,255,255,.92); margin: 18px 0 0; }
+.sp-footer {
+  margin-top: auto; padding-top: 60px;
+  display: flex; justify-content: space-between;
+  font-size: 36px; color: rgba(255,255,255,.9);
+  position: relative; z-index: 1;
+}

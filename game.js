@@ -431,6 +431,8 @@ function showMilestone(correct, wrong, word, onNext, isLast) {
   $('phase-wrong').textContent = wrong;
   $('phase-score').textContent = '+' + faseScore;
   $('phase-pesan').textContent = pesan;
+  // Simpan progres sekarang juga — kartu poin sudah ada walau sesi belum selesai.
+  saveProgress();
 
   // Bintang SVG (6 buah, yang menyala = starCount)
   const starsEl = $('phase-stars');
@@ -490,10 +492,35 @@ function buildResultData() {
   return {
     score: State.score, correct: State.correct, wrong: State.wrong, total,
     lafadz: State.queue.length, rank, trophy, date: dateStr, pct: pctRound,
+    fase: State.queue.length, totalFase: State.queue.length,
+    totalSteps: State.totalSteps, selesai: true,
   };
 }
 function saveLastResult() {
   try { localStorage.setItem('tajwid-last-result', JSON.stringify(buildResultData())); } catch (e) {}
+}
+
+// ---- PROGRES PER FASE (kartu sudah ada walau sesi belum selesai) ----
+// Dipanggil tiap card fase tampil: kartu poin di kartu.html langsung
+// menunjukkan progres ("Fase X dari 26") tanpa menunggu 156 langkah.
+function saveProgress() {
+  try {
+    const total = State.correct + State.wrong;
+    const pct = total > 0 ? Math.round((State.correct / total) * 100) : 0;
+    let rank = '';
+    let trophy = '';
+    if (pct >= 90) { rank = 'HAFIDZ MUDA'; trophy = 'trophy'; }
+    else if (pct >= 75) { rank = 'MAHIR'; trophy = 'medal-gold'; }
+    else if (pct >= 60) { rank = 'BERKEMBANG'; trophy = 'medal-silver'; }
+    else               { rank = 'TERUS BERLATIH'; trophy = 'book'; }
+    const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    localStorage.setItem('tajwid-last-result', JSON.stringify({
+      score: State.score, correct: State.correct, wrong: State.wrong, total,
+      lafadz: State.qIndex + 1, rank, trophy, date: dateStr, pct,
+      fase: State.qIndex + 1, totalFase: State.queue.length,
+      totalSteps: State.totalSteps, selesai: false,
+    }));
+  } catch (e) {}
 }
 
 function showResult() {
@@ -528,9 +555,9 @@ async function shareCard() {
 
   if (btn) btn.textContent = 'Proses...';
   try {
-    if (typeof html2canvas !== 'undefined') {
-      const canvas = await html2canvas($('poin-card'), { backgroundColor: null, scale: 2, useCORS: true, logging: false });
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    // Poster QHD 1440x2560 (ala Spotify Wrapped), bukan screenshot kartu web.
+    if (window.TajwidShare) {
+      const blob = await window.TajwidShare.renderPoster(buildResultData());
       if (blob) {
         const file = new File([blob], 'tajwid-ai-kartu-poin.png', { type: 'image/png' });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -571,6 +598,8 @@ function resumeGame() {
 
 // ---- START GAME ----
 function startGame() {
+  // Cabut penanda autostart (?main=1) supaya Beranda nanti tampil normal.
+  document.documentElement.removeAttribute('data-autostart');
   SFX.start();
   State.init();
   updateHUD();
@@ -670,12 +699,10 @@ document.addEventListener('touchend', e => {
   }
 }, { passive: true });
 
-// ---- PREVENT SCROLL BOUNCE ----
-document.body.addEventListener('touchmove', e => {
-  if (!e.target.closest('.card-stage, .panel-body, .howto-body, .result-inner, .milestone-overlay, .settings-overlay, .settings-sheet, .phase-card')) {
-    e.preventDefault();
-  }
-}, { passive: false });
+// ---- SCROLL: dibiarkan native (overscroll-behavior di tabbar.css) ----
+// Listener touchmove + preventDefault yang lama DICABUT: ia memblokir
+// scroll kuis di HP (bug "macet scroll") — sentuhan yang mulai di luar
+// .card-stage (mis. HUD) mematikan scroll seluruh halaman kuis.
 
 // ---- TEMA: ditangani pengaturan.js (TajwidTheme) ----
 // Tema disimpan di localStorage ('tajwid-theme') dan diterapkan

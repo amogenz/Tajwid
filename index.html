@@ -129,8 +129,8 @@
   ═══════════════════════════════════════════ -->
   <link rel="stylesheet" href="style.css?v=1" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=2" />
-  <link rel="stylesheet" href="tabbar.css?v=2" />
+  <link rel="stylesheet" href="kartu-poin.css?v=4" />
+  <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
     /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
@@ -139,8 +139,15 @@
       if (['terang','gelap','pekat','hitam','pixel'].indexOf(_t) > -1) {
         document.documentElement.setAttribute('data-theme', _t);
       }
+      /* Dari kartu.html via tab Main (?main=1): langsung masuk game tanpa
+         splash sempat tampil (anti-kedip). Atribut ini dicabut game.js
+         begitu startGame() jalan, supaya Beranda nanti tampil normal. */
+      if (new URLSearchParams(location.search).has('main')) {
+        document.documentElement.setAttribute('data-autostart', 'main');
+      }
     } catch (e) {}
   </script>
+  <style>html[data-autostart="main"] #screen-splash{opacity:0 !important;pointer-events:none !important}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Lilita+One&family=Press+Start+2P&family=Noto+Naskh+Arabic:wght@400;600;700&family=VT323&display=swap" rel="stylesheet" />
@@ -183,14 +190,6 @@
         <button id="btn-info" class="pixel-btn pixel-btn--secondary">
           <span class="btn-text">? CARA MAIN</span>
         </button>
-        <div class="theme-picker" role="group" aria-label="Pilih tema">
-          <span class="theme-picker-label">TEMA</span>
-          <button type="button" data-theme="terang" class="active">Terang</button>
-          <button type="button" data-theme="gelap">Gelap</button>
-          <button type="button" data-theme="pekat">Pekat</button>
-          <button type="button" data-theme="hitam">Hitam</button>
-          <button type="button" data-theme="pixel">Pixel</button>
-        </div>
         <div class="version-tag">v1.0 · 14 Maqta' · 24 Lafadz</div>
       </div>
     </div>
@@ -288,14 +287,6 @@
   <p class="pause-score">Skor kamu: <span id="pause-score-val">0</span></p>
   <button id="btn-resume" class="pixel-btn pixel-btn--primary"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px"><path d="M8 5v14l11-7z"/></svg>LANJUTKAN</button>
   <button id="btn-quit" class="pixel-btn pixel-btn--ghost">⟵ KELUAR</button>
-  <div class="theme-picker" role="group" aria-label="Pilih tema">
-    <span class="theme-picker-label">TEMA</span>
-    <button type="button" data-theme="terang" class="active">Terang</button>
-    <button type="button" data-theme="gelap">Gelap</button>
-    <button type="button" data-theme="pekat">Pekat</button>
-    <button type="button" data-theme="hitam">Hitam</button>
-    <button type="button" data-theme="pixel">Pixel</button>
-  </div>
 
 <a href="https://amogenz.xyz" target="_blank" class="pixel-btn pixel-btn--secondary amogenz-link">
   <i class="fas fa-globe"></i> AMOGENZ
@@ -403,7 +394,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="pengaturan.js?v=1"></script>
-  <script type="module" src="game.js?v=4"></script>
+  <script src="share-poster.js?v=1"></script>
+  <script type="module" src="game.js?v=5"></script>
 
   <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin) ===== -->
   <nav class="tabbar" aria-label="Navigasi utama">

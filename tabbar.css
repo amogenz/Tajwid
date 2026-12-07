@@ -42,6 +42,16 @@
 .tabbar-item svg { width: 22px; height: 22px; }
 .tabbar-item:active { transform: scale(.96); }
 .tabbar-icon { font-size: 22px; line-height: 1; }
+
+/* Anti-bounce tanpa memblokir scroll (pengganti listener touchmove di game.js) */
+html, body { overscroll-behavior: none; }
+
+/* Ruang bawah konten kuis supaya tidak tertutup tab bar.
+   .card-stage itu fixed (bottom:0) sehingga padding-bottom .screen
+   tidak berlaku untuknya — inilah bug "macet" di kuis: tombol LANJUT
+   di penjelasan tenggelam di balik tab bar dan ketukannya malah
+   kena tab bar. Scrollport dipendekkan 64px (tinggi tab bar + jeda). */
+.card-stage { bottom: 64px; padding-bottom: 24px; }
 .tabbar-label { font-size: 11px; font-weight: 800; letter-spacing: .02em; }
 .tabbar-item.active {
   color: var(--em-accent, #b8321c);

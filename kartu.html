@@ -7,8 +7,8 @@
   <meta name="description" content="Kartu poin permainan Tajwid AI: skor, jawaban benar, akurasi, dan pangkatmu — gaya Spotify Wrapped, siap dibagikan." />
   <meta name="theme-color" content="#faf6ea" id="meta-theme-color" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=2" />
-  <link rel="stylesheet" href="tabbar.css?v=2" />
+  <link rel="stylesheet" href="kartu-poin.css?v=4" />
+  <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
     /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
@@ -26,14 +26,6 @@
 <body class="wrapped-page">
   <div class="wrapped-wrap">
     <button type="button" class="gear-btn" data-settings-open aria-label="Pengaturan" style="top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
-    <div class="theme-picker" role="group" aria-label="Pilih tema" style="margin-top:16px">
-      <span class="theme-picker-label">TEMA</span>
-      <button type="button" data-theme="terang" class="active">Terang</button>
-      <button type="button" data-theme="gelap">Gelap</button>
-      <button type="button" data-theme="pekat">Pekat</button>
-      <button type="button" data-theme="hitam">Hitam</button>
-      <button type="button" data-theme="pixel">Pixel</button>
-    </div>
 
     <!-- Isi diisi JS dari sesi terakhir (localStorage tajwid-last-result) -->
     <div id="wrapped-content" style="margin-top:16px">
@@ -76,7 +68,7 @@
                 <div class="rc-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
                 <div><h3>Tajwid AI</h3><p>Rapor Tajwid · dari AMOGENZ</p></div>
               </div>
-              <span class="rc-badge-pill">SELESAI</span>
+              <span class="rc-badge-pill" id="kp-badge">SELESAI</span>
             </div>
             <div class="rc-user-info">
               <div class="rc-avatar-box">
@@ -130,6 +122,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="pengaturan.js?v=1"></script>
+  <script src="share-poster.js?v=1"></script>
   <script>
     // ---- Ikon SVG (dipakai JS untuk isi dinamis) ----
     var ICO_STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.6.8-4.8 4.6 1.2 6.6L12 17l-5.9 3.2 1.2-6.6L2.5 9l6.6-.8z"/></svg>';
@@ -153,8 +146,16 @@
       $('wrapped-empty').style.display = '';
     } else {
       var pct = saved.total > 0 ? Math.round(saved.correct / saved.total * 100) : 0;
+      // Data lama (sebelum progres per fase) tidak punya field ini — anggap sesi selesai.
+      var fase = saved.fase || saved.lafadz || 0;
+      var totalFase = saved.totalFase || 26;
+      var totalSteps = saved.totalSteps || 156;
+      var selesai = saved.selesai !== false;
       $('w-date').textContent = saved.date;
-      $('w-sub').textContent = 'Satu sesi penuh, ' + saved.lafadz + ' lafadz, ' + saved.total + ' langkah.';
+      $('w-sub').textContent = selesai
+        ? 'Satu sesi penuh, ' + totalFase + ' lafadz, ' + totalSteps + ' langkah.'
+        : 'Fase ' + fase + ' dari ' + totalFase + ' · ' + saved.total + ' dari ' + totalSteps + ' langkah — lanjutkan mainmu.';
+      $('kp-badge').textContent = selesai ? 'SELESAI' : 'FASE ' + fase + '/' + totalFase;
       $('w-score').textContent = saved.score.toLocaleString('id-ID');
       $('w-correct').textContent = saved.correct;
       $('w-total').textContent = saved.total;
@@ -177,7 +178,7 @@
       $('kp-wrong').textContent = saved.wrong;
     }
 
-    // ---- Bagikan / Unduh PNG kartu ----
+    // ---- Bagikan / Unduh PNG kartu (poster QHD 1440x2560 ala Spotify Wrapped) ----
     function shareText(r) {
       return '🕌 TAJWID AI — AMOGENZ\n\n★ Pangkat: ' + r.rank +
         '\nSkor: ' + r.score.toLocaleString('id-ID') +
@@ -185,17 +186,18 @@
         '\nAkurasi: ' + Math.round(r.correct / Math.max(1, r.total) * 100) + '%' +
         '\n\n🔗 Coba juga di tajwid.amogenz.xyz';
     }
-    async function renderCardPng() {
-      if (typeof html2canvas === 'undefined') return null;
-      var canvas = await html2canvas($('poin-card'), { backgroundColor: null, scale: 2, useCORS: true, logging: false });
-      return new Promise(function (res) { canvas.toBlob(res, 'image/png'); });
+    async function renderPosterPng() {
+      if (!window.TajwidShare) return null;
+      var d = Object.assign({}, saved);
+      d.pct = saved.total > 0 ? Math.round(saved.correct / saved.total * 100) : 0;
+      return await window.TajwidShare.renderPoster(d);
     }
     $('btn-share-card').addEventListener('click', async function () {
       var btn = $('btn-share-card');
       if (!saved) return;
       btn.textContent = 'Proses...';
       try {
-        var blob = await renderCardPng();
+        var blob = await renderPosterPng();
         if (blob) {
           var file = new File([blob], 'tajwid-ai-kartu-poin.png', { type: 'image/png' });
           if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -220,7 +222,7 @@
       if (!saved) return;
       btn.textContent = 'Proses...';
       try {
-        var blob = await renderCardPng();
+        var blob = await renderPosterPng();
         if (blob) {
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
