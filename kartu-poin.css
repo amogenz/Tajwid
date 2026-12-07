@@ -234,6 +234,8 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 .story-nav-btn.hidden { display: none; }
 .story-slide { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; padding: 76px 28px 48px; }
 .story-slide.now { display: flex; }
+/* Slide teks (bukan kartu) diberi sisi lebih lega supaya panah ‹ › di tepi layar tidak menyentuh judul. */
+.story-slide:not(.story-card-slide) { padding-left: 56px; padding-right: 56px; }
 .story-slide.cover {
   background: linear-gradient(160deg, #4e5d33 0%, #6d7f45 42%, #b8321c 100%);
   color: #fff;
@@ -254,7 +256,7 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 .story-watermark { position: absolute; right: -70px; top: 90px; width: 260px; height: 260px; color: #fff; opacity: .08; transform: rotate(-20deg); pointer-events: none; }
 .story-watermark svg { width: 100%; height: 100%; }
 .story-slide .slide-kicker { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--em-moss-strong, #4e5d33); }
-.story-slide .slide-big { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(84px, 24vw, 110px); font-weight: 400; line-height: 1; margin: 16px 0 4px; color: var(--em-ink, #1f2416); }
+.story-slide .slide-big { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(76px, 21vw, 100px); font-weight: 400; line-height: 1; margin: 16px 0 4px; color: var(--em-ink, #1f2416); }
 .story-slide .slide-big small { font-size: .45em; font-family: "Figtree", system-ui, sans-serif; font-weight: 800; color: var(--em-ink-soft, #565b47); }
 .story-slide p { font-size: 15px; line-height: 1.6; color: var(--em-ink-soft, #565b47); }
 .wrapped-bar { height: 12px; border-radius: 999px; background: var(--em-surface-2, #f3eedd); overflow: hidden; margin-top: 12px; }
