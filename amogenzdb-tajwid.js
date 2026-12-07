@@ -450,7 +450,7 @@ export const AMOGENZ_DB_TAJWID = [
         "id_lafadz": "amogenz_lafadz_024",
         "word": "يَلِدْ",
         "steps": {
-          "1": { "question": "Termasuk dalam kategori hukum tajwid apakah lafadz يَلِدْ?", "options": ["Hukum Qalqalah", "Hukum Nun Sukun", "Hukum Mad"], "correct": "Hukum Qalah", "explanation": "Lafadz tersebut diakhiri dengan huruf Dal yang berharakat sukun asli." },
+          "1": { "question": "Termasuk dalam kategori hukum tajwid apakah lafadz يَلِدْ?", "options": ["Hukum Qalqalah", "Hukum Nun Sukun", "Hukum Mad"], "correct": "Hukum Qalqalah", "explanation": "Lafadz tersebut diakhiri dengan huruf Dal yang berharakat sukun asli." },
           "2": { "question": "Apa nama hukum tajwid yang spesifik pada lafadz يَلِدْ?", "options": ["Qalqalah Sugra", "Qalqalah Kubra", "Qalqalah Akbar"], "correct": "Qalqalah Sugra", "explanation": "Huruf qalqalah (Dal) berharakat sukun asli dan berada di tengah-tengah rangkaian kalimat." },
           "3": { "question": "Apa sebab terjadinya hukum Qalqalah Sugra pada lafadz يَلِدْ?", "options": ["Huruf Dal sukun asli di tengah kalimat", "Huruf Dal sukun karena waqaf", "Huruf Dal bertasydid"], "correct": "Huruf Dal sukun asli di tengah kalimat", "explanation": "Dal adalah huruf baju-di-toko yang bersifat memantul saat sukun." },
           "4": { "question": "Bagaimana cara membaca lafadz يَلِدْ yang benar?", "options": ["Memantul dengan ringan", "Memantul dengan kuat", "Dibaca samar"], "correct": "Memantul dengan ringan", "explanation": "Sugra berarti kecil/ringan, pantulan suaranya tidak sekuat saat di akhir ayat (waqaf)." },
