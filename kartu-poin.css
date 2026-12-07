@@ -399,7 +399,7 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 /* ---------- Laporkan Soal (kirim ke IG @nahwuos, pola My Nahwu) ---------- */
 .report-link-btn {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  width: 100%; margin-top: 10px; padding: 10px;
+  width: 100%; padding: 10px;
   background: transparent; border: 1px dashed var(--em-line, rgba(31,36,22,.25));
   border-radius: 12px; color: var(--em-ink-soft, #565b47);
   font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
