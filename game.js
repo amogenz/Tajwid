@@ -16,6 +16,7 @@ const SFX = (() => {
   const ac = window._ac;
   const play = (freq, type, dur, vol = 0.18, detune = 0) => {
     if (!ac) return;
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('tajwid-sound') === 'off') return;
     try {
       const osc = ac.createOscillator();
       const gain = ac.createGain();
@@ -137,6 +138,7 @@ const State = {
   locked: false,      // prevent double-tap
   milestoneCorrect: 0,   // correct count within current 6-step block
   milestoneWrong: 0,     // wrong count within current 6-step block
+  faseStartScore: 0,     // skor saat fase (lafadz) ini dimulai
 
   init() {
     // Flatten DB into queue: each lafadz as one unit with its steps
@@ -163,12 +165,22 @@ const State = {
     this.locked = false;
     this.milestoneCorrect = 0;
     this.milestoneWrong = 0;
+    this.faseStartScore = 0;
   },
 
   get currentItem() { return this.queue[this.qIndex]; },
   get currentStep() { return this.currentItem?.steps[this.stepIndex]; },
   get isLastStep()  { return this.stepIndex >= this.currentItem?.steps.length - 1; },
   get isLastItem()  { return this.qIndex >= this.queue.length - 1; },
+};
+
+// ---- IKON SVG (ganti emoji di UI dinamis) ----
+const ICO = {
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.6.8-4.8 4.6 1.2 6.6L12 17l-5.9 3.2 1.2-6.6L2.5 9l6.6-.8z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
 };
 
 // ---- UI HELPERS ----
@@ -192,9 +204,9 @@ function animateScore(from, to) {
   requestAnimationFrame(step);
 }
 
-function showComboFlash(text) {
+function showComboFlash(html) {
   const el = $('combo-flash');
-  el.textContent = text;
+  el.innerHTML = html;
   el.classList.remove('pop');
   void el.offsetWidth; // reflow
   el.classList.add('pop');
@@ -280,16 +292,16 @@ async function handleAnswer(chosen, correct, explanation, allOpts) {
     animateScore(oldScore, State.score);
 
     if (State.combo >= 3) {
-      showComboFlash(`🔥 COMBO ×${State.combo}  +${pts}pts`);
+      showComboFlash(ICO.bolt + ` COMBO ×${State.combo}  +${pts}pts`);
     } else {
-      showComboFlash(`+${pts} PTS ✓`);
+      showComboFlash(`+${pts} PTS ` + ICO.check);
     }
   } else {
     State.wrong++;
     State.milestoneWrong++;
     State.combo = 0;
     SFX.wrong();
-    showComboFlash('✗ SALAH');
+    showComboFlash(ICO.cross + ' SALAH');
   }
 
   updateHUD();
@@ -299,7 +311,7 @@ async function handleAnswer(chosen, correct, explanation, allOpts) {
   box.classList.remove('hidden');
   const header = box.querySelector('.expl-header');
   header.className = 'expl-header ' + (isCorrect ? 'correct' : 'wrong');
-  $('expl-icon').textContent = isCorrect ? '✓' : '✗';
+  $('expl-icon').innerHTML = isCorrect ? ICO.check : ICO.cross;
   $('expl-title').textContent = isCorrect ? 'BENAR!' : 'KURANG TEPAT!';
   $('expl-text').textContent = explanation;
 
@@ -333,12 +345,12 @@ function advance() {
         State.qIndex++;
         State.stepIndex = 0;
         transitionCard(() => renderStep());
-      });
+      }, false);
     } else {
       // GAME OVER — show milestone then result
       showMilestone(mCorrect, mWrong, wordLabel, () => {
         showResult();
-      });
+      }, true);
     }
   }
 }
@@ -364,20 +376,19 @@ function transitionCard(cb) {
   }, 220);
 }
 
-// ---- MILESTONE POPUP (setiap selesai 1 lafadz / 6 langkah) ----
-function showMilestone(correct, wrong, word, onNext) {
+// ---- CARD FASE (setiap selesai 1 lafadz / 6 langkah) ----
+// Menggantikan popup milestone lama: kartu ala kartu poin My Nahwu.
+function showMilestone(correct, wrong, word, onNext, isLast) {
   const total = correct + wrong;
   SFX.complete();
 
-  // Tentukan pangkat & pesan
-  let pangkat, badge, pesan, starCount, tier;
+  // Tentukan pangkat & pesan (logika lama dipertahankan)
+  let pangkat, pesan, starCount;
 
   if (wrong === 0) {
     // Semua benar
-    pangkat = '⭐ SENIOR ⭐';
-    badge = '🏅';
+    pangkat = 'SENIOR';
     starCount = 6;
-    tier = 'senior';
     const pesanSenior = [
       'Luar biasa! Kamu kuasai semua langkah tanpa satu pun salah. Terus pertahankan!',
       'Sempurna! Otakmu kayak hafidz sejati. MasyaAllah!',
@@ -388,10 +399,8 @@ function showMilestone(correct, wrong, word, onNext) {
 
   } else if (correct >= wrong) {
     // Lebih banyak benar (atau sama)
-    pangkat = '📘 PELAJAR';
-    badge = '🎓';
+    pangkat = 'PELAJAR';
     starCount = Math.max(1, correct);
-    tier = 'pelajar';
     const pesanPelajar = [
       `${correct} benar dari ${total}. Bagus! Tapi masih ada ruang untuk naik level. Ayo ulangi yang salah!`,
       'Progress yang bagus! Ilmu tajwid butuh proses, dan kamu sudah di jalur yang tepat.',
@@ -402,10 +411,8 @@ function showMilestone(correct, wrong, word, onNext) {
 
   } else {
     // Lebih banyak salah
-    pangkat = '📖 PERLU BELAJAR LAGI';
-    badge = '💪';
+    pangkat = 'PERLU BELAJAR LAGI';
     starCount = Math.max(0, correct);
-    tier = 'belajar';
     const pesanBelajar = [
       'Hadeuhh... belajar lagi aja dulu yaa! Tapi tenang, setiap ulama juga pernah jadi pemula kok.',
       'Wkwkwk, masih banyak yang meleset nih. Tapi semangat! Ulangi dan pasti bisa!',
@@ -415,150 +422,93 @@ function showMilestone(correct, wrong, word, onNext) {
     pesan = pesanBelajar[Math.floor(Math.random() * pesanBelajar.length)];
   }
 
-  // Isi konten popup
-  const overlay = document.getElementById('milestone-overlay');
-  const card = document.getElementById('milestone-card');
-  document.getElementById('milestone-badge').textContent = badge;
-  document.getElementById('milestone-pangkat').textContent = pangkat;
-  document.getElementById('milestone-word').textContent = word;
-  document.getElementById('ms-correct').textContent = correct;
-  document.getElementById('ms-wrong').textContent = wrong;
-  document.getElementById('milestone-pesan').textContent = pesan;
+  // Isi kartu fase
+  const faseScore = State.score - (State.faseStartScore || 0);
+  $('phase-sub').textContent = `Fase ${State.qIndex + 1} dari ${State.queue.length} · dari AMOGENZ`;
+  $('phase-word').textContent = word;
+  $('phase-pangkat').textContent = pangkat;
+  $('phase-correct').textContent = correct;
+  $('phase-wrong').textContent = wrong;
+  $('phase-score').textContent = '+' + faseScore;
+  $('phase-pesan').textContent = pesan;
 
-  // Bintang
-  const starsEl = document.getElementById('milestone-stars');
+  // Bintang SVG (6 buah, yang menyala = starCount)
+  const starsEl = $('phase-stars');
   starsEl.innerHTML = '';
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('span');
-    s.className = 'ms-star' + (i < starCount ? ' ms-star--lit' : '');
-    s.textContent = '★';
+    s.className = 'phase-star' + (i < starCount ? ' lit' : '');
+    s.innerHTML = ICO.star;
     starsEl.appendChild(s);
   }
 
-  // Set tier class
-  card.className = 'milestone-card milestone-' + tier;
+  // Tombol: fase terakhir -> LIHAT KARTU POIN (data hasil disimpan dulu),
+  // fase biasa -> LANJUT
+  const btnNext = $('btn-phase-next');
+  const btnKartu = $('btn-phase-kartu');
+  btnNext.style.display = isLast ? 'none' : '';
+  btnKartu.style.display = isLast ? '' : 'none';
 
   // Tampilkan overlay
+  const overlay = $('milestone-overlay');
   overlay.classList.remove('hidden');
   overlay.classList.add('show');
 
-  // Tombol lanjut
-  const btnNext = document.getElementById('btn-milestone-next');
+  // Tombol lanjut (clone agar listener lama tidak menumpuk)
   const newBtnNext = btnNext.cloneNode(true);
   btnNext.parentNode.replaceChild(newBtnNext, btnNext);
   newBtnNext.addEventListener('click', () => {
     SFX.click();
     overlay.classList.remove('show');
     overlay.classList.add('hidden');
+    State.faseStartScore = State.score;
     onNext();
   });
 
-  // Tombol share
-  const btnShare = document.getElementById('btn-share');
-  const newBtnShare = btnShare.cloneNode(true);
-  btnShare.parentNode.replaceChild(newBtnShare, btnShare);
-  newBtnShare.addEventListener('click', () => {
+  // Tombol kartu poin di fase terakhir: simpan hasil dulu, lalu pindah halaman
+  const newBtnKartu = btnKartu.cloneNode(true);
+  btnKartu.parentNode.replaceChild(newBtnKartu, btnKartu);
+  newBtnKartu.addEventListener('click', () => {
     SFX.click();
-    shareResult(card, pangkat, correct, wrong, word, pesan);
+    saveLastResult();
   });
 }
 
-// ---- SHARE / SCREENSHOT ----
-async function shareResult(card, pangkat, correct, wrong, word, pesan) {
-  const shareText = `🕌 TAJWID AI — AMOGENZ\n\n${pangkat}\nLafadz: ${word}\n✅ Benar: ${correct}/6  ❌ Salah: ${wrong}/6\n\n"${pesan}"\n\n🔗 Coba juga di tajwid.amogenz.xyz`;
-
-  // Coba screenshot dulu pakai html2canvas
-  if (typeof html2canvas !== 'undefined') {
-    try {
-      const btn = document.getElementById('btn-share') || document.querySelector('.milestone-share-btn');
-      if (btn) btn.textContent = '⏳ Proses...';
-
-      const canvas = await html2canvas(card, {
-        backgroundColor: null,
-        scale: 2,
-        useCORS: true,
-        logging: false,
-      });
-
-      if (btn) btn.innerHTML = '<span>📤 BAGIKAN</span>';
-
-      canvas.toBlob(async (blob) => {
-        const file = new File([blob], 'tajwid-ai-result.png', { type: 'image/png' });
-
-        // Coba Web Share API dengan file
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              title: 'Tajwid AI — Amogenz',
-              text: shareText,
-              files: [file],
-            });
-            return;
-          } catch (e) {
-            // fallback ke download
-          }
-        }
-
-        // Fallback: download gambar
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'tajwid-ai-result.png';
-        a.click();
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-      return;
-    } catch (e) {
-      // html2canvas gagal, fallback ke text share
-    }
-  }
-
-  // Fallback: share teks saja
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'Tajwid AI', text: shareText });
-      return;
-    } catch (e) {}
-  }
-
-  // Fallback terakhir: copy ke clipboard
-  try {
-    await navigator.clipboard.writeText(shareText);
-    alert('✅ Hasil disalin ke clipboard!\nBisa paste di WA, IG, dll.');
-  } catch (e) {
-    alert(shareText);
-  }
-}
-
-
-function showResult() {
-  SFX.complete();
+// ---- DATA HASIL (dipakai kartu poin + halaman Wrapped) ----
+function buildResultData() {
   const total = State.correct + State.wrong;
   const pct = total > 0 ? (State.correct / total) * 100 : 0;
   const pctRound = Math.round(pct);
   let rank = '';
   let trophy = '';
-  if (pct >= 90) { rank = 'HAFIDZ MUDA'; trophy = '🏆'; }
-  else if (pct >= 75) { rank = 'MAHIR'; trophy = '🥇'; }
-  else if (pct >= 60) { rank = 'BERKEMBANG'; trophy = '🥈'; }
-  else               { rank = 'TERUS BERLATIH'; trophy = '📖'; }
+  if (pct >= 90) { rank = 'HAFIDZ MUDA'; trophy = 'trophy'; }
+  else if (pct >= 75) { rank = 'MAHIR'; trophy = 'medal-gold'; }
+  else if (pct >= 60) { rank = 'BERKEMBANG'; trophy = 'medal-silver'; }
+  else               { rank = 'TERUS BERLATIH'; trophy = 'book'; }
 
   const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  const result = {
+  return {
     score: State.score, correct: State.correct, wrong: State.wrong, total,
-    lafadz: State.queue.length, rank, trophy, date: dateStr,
+    lafadz: State.queue.length, rank, trophy, date: dateStr, pct: pctRound,
   };
-  // Simpan sesi terakhir untuk halaman Kartu Poin (kartu.html)
-  try { localStorage.setItem('tajwid-last-result', JSON.stringify(result)); } catch (e) {}
+}
+function saveLastResult() {
+  try { localStorage.setItem('tajwid-last-result', JSON.stringify(buildResultData())); } catch (e) {}
+}
+
+function showResult() {
+  SFX.complete();
+  const result = buildResultData();
+  saveLastResult();
 
   // Isi kartu poin (ala My Nahwu)
-  $('kp-date').textContent = dateStr;
-  $('kp-rank').textContent = '★ ' + rank;
-  $('kp-score').textContent = 'SKOR ' + State.score.toLocaleString('id-ID');
-  $('kp-lafadz').textContent = State.queue.length;
-  $('kp-accuracy').textContent = pctRound + '%';
-  $('kp-correct').textContent = State.correct;
-  $('kp-wrong').textContent = State.wrong;
+  $('kp-date').textContent = result.date;
+  $('kp-rank').innerHTML = ICO.star + ' ' + result.rank;
+  $('kp-score').textContent = 'SKOR ' + result.score.toLocaleString('id-ID');
+  $('kp-lafadz').textContent = result.lafadz;
+  $('kp-accuracy').textContent = result.pct + '%';
+  $('kp-correct').textContent = result.correct;
+  $('kp-wrong').textContent = result.wrong;
   Screens.go('result');
 }
 
@@ -576,7 +526,7 @@ async function shareCard() {
     'Akurasi: ' + pct + '%\n\n' +
     '🔗 Coba juga di tajwid.amogenz.xyz';
 
-  if (btn) btn.textContent = '⏳ Proses...';
+  if (btn) btn.textContent = 'Proses...';
   try {
     if (typeof html2canvas !== 'undefined') {
       const canvas = await html2canvas($('poin-card'), { backgroundColor: null, scale: 2, useCORS: true, logging: false });
@@ -585,14 +535,14 @@ async function shareCard() {
         const file = new File([blob], 'tajwid-ai-kartu-poin.png', { type: 'image/png' });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ title: 'Tajwid AI — Kartu Poin', text: shareText, files: [file] });
-          if (btn) btn.textContent = '📤 BAGIKAN KARTU';
+          if (btn) btn.innerHTML = ICO.share + 'BAGIKAN KARTU';
           return;
         }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = 'tajwid-ai-kartu-poin.png'; a.click();
         URL.revokeObjectURL(url);
-        if (btn) btn.textContent = '📤 BAGIKAN KARTU';
+        if (btn) btn.innerHTML = ICO.share + 'BAGIKAN KARTU';
         return;
       }
     }
@@ -607,7 +557,7 @@ async function shareCard() {
       alert('✅ Hasil disalin ke clipboard!');
     } catch (e) { alert(shareText); }
   }
-  if (btn) btn.textContent = '📤 BAGIKAN KARTU';
+  if (btn) btn.innerHTML = ICO.share + 'BAGIKAN KARTU';
 }
 
 // ---- PAUSE / RESUME ----
@@ -722,34 +672,22 @@ document.addEventListener('touchend', e => {
 
 // ---- PREVENT SCROLL BOUNCE ----
 document.body.addEventListener('touchmove', e => {
-  if (!e.target.closest('.card-stage, .panel-body, .howto-body')) {
+  if (!e.target.closest('.card-stage, .panel-body, .howto-body, .result-inner, .milestone-overlay, .settings-overlay, .settings-sheet, .phase-card')) {
     e.preventDefault();
   }
 }, { passive: false });
 
-// ---- TEMA: Editman (default) + Pixel lama ----
+// ---- TEMA: ditangani pengaturan.js (TajwidTheme) ----
 // Tema disimpan di localStorage ('tajwid-theme') dan diterapkan
 // sebelum render oleh skrip awal di <head> index.html.
-const THEMES = ['terang', 'gelap', 'pekat', 'hitam', 'pixel'];
-const THEME_META_COLOR = {
-  terang: '#faf6ea', gelap: '#0e0f0a', pekat: '#0d0d0c',
-  hitam: '#000000', pixel: '#0a0e1a',
-};
-function applyTheme(name) {
-  if (!THEMES.includes(name)) name = 'terang';
-  document.documentElement.setAttribute('data-theme', name);
-  try { localStorage.setItem('tajwid-theme', name); } catch (e) {}
-  const meta = document.getElementById('meta-theme-color');
-  if (meta) meta.setAttribute('content', THEME_META_COLOR[name]);
-  document.querySelectorAll('.theme-picker button').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.theme === name);
-  });
+// pengaturan.js menyinkronkan semua tombol [data-theme].
+if (window.TajwidTheme) {
+  window.TajwidTheme.apply(document.documentElement.getAttribute('data-theme') || 'terang');
 }
-document.querySelectorAll('.theme-picker button').forEach(btn => {
-  btn.addEventListener('click', () => { SFX.click(); applyTheme(btn.dataset.theme); });
+// Bunyi klik saat ganti tema (logika tema tetap di pengaturan.js).
+document.addEventListener('click', e => {
+  if (e.target.closest('button[data-theme]')) SFX.click();
 });
-// Sinkronkan pemilih + meta dengan tema yang sudah diterapkan skrip awal.
-applyTheme(document.documentElement.getAttribute('data-theme') || 'terang');
 
 // ---- INIT SPLASH ----
 Screens.go('splash');

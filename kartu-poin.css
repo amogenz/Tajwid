@@ -102,7 +102,55 @@ html[data-theme="hitam"] .rc-stat-box.blue span { color: #7fd3f7; }
 .rc-from-brand { color: var(--em-ink-soft, #565b47); }
 .rc-from-brand b { color: var(--em-moss-strong, #4e5d33); }
 
-/* tombol aksi di bawah kartu (layar Hasil + halaman kartu) */
+/* ---------- Card Fase (popup tiap lafadz tuntas) ---------- */
+.phase-card {
+  width: 100%;
+  max-width: 400px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.rc-arabic-big {
+  font-family: "Noto Naskh Arabic", serif;
+  font-size: 34px; font-weight: 700; text-align: center;
+  direction: rtl; color: var(--em-ink, #1f2416);
+  position: relative; z-index: 1;
+}
+.rc-sub {
+  text-align: center; font-size: 13px; color: var(--em-ink-soft, #565b47);
+  margin-top: -8px; position: relative; z-index: 1;
+}
+.phase-stars {
+  display: flex; justify-content: center; gap: 4px;
+  position: relative; z-index: 1;
+}
+.phase-star { color: #d8c9a3; }
+.phase-star.lit { color: #d39a4b; }
+.phase-star svg { width: 22px; height: 22px; }
+.rc-stats-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.phase-actions {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  position: relative; z-index: 1;
+}
+
+/* ---------- Ikon SVG di layar game ---------- */
+.logo-icon svg { width: 34px; height: 34px; }
+.hud-btn svg { width: 20px; height: 20px; }
+.score-icon svg { width: 16px; height: 16px; vertical-align: -2px; }
+.panel-icon svg { width: 20px; height: 20px; }
+.panel-close svg { width: 16px; height: 16px; }
+.expl-header svg { width: 18px; height: 18px; vertical-align: -3px; }
+.combo-flash svg { width: 18px; height: 18px; vertical-align: -3px; }
+
+/* ---------- Ikon SVG di dalam kartu ---------- */
+.rc-logo svg { width: 20px; height: 20px; }
+.rc-avatar svg { width: 24px; height: 24px; }
+.rc-avatar-pin svg { width: 11px; height: 11px; }
+.rc-rank-pill svg { width: 11px; height: 11px; vertical-align: -1px; }
+.rc-watermark svg { width: 13rem; height: 13rem; }
+.wrapped-rank .trophy svg { width: 48px; height: 48px; }
+.wrapped-empty svg.moon-big { width: 48px; height: 48px; color: #d39a4b; }
+.pixel-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 .btn {
   display: block; width: 100%; border: 0; border-radius: 16px; height: 56px;
   font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;

@@ -1,0 +1,157 @@
+/* ================================================
+   TAJWID AI — Pengaturan (lembar + tombol gear)
+   Memakai token Editman (--em-*) dari theme-editman.css.
+   ================================================ */
+
+/* Tombol gear — pojok kanan Beranda & halaman Kartu */
+.gear-btn {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--em-line-strong, rgba(31,36,22,.22));
+  background: var(--em-surface-2, #f3eedd);
+  color: var(--em-ink, #1f2416);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+}
+.gear-btn svg { width: 22px; height: 22px; }
+.splash-inner { position: relative; }
+.wrapped-wrap { position: relative; }
+
+/* Gear kecil di titlebar panel Jeda */
+.panel-gear {
+  margin-left: auto;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.panel-gear svg { width: 20px; height: 20px; }
+
+/* Lembar Pengaturan (bottom sheet) */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.settings-overlay.show { opacity: 1; pointer-events: all; }
+.settings-overlay.hidden { display: none; }
+.settings-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--em-surface, #fff);
+  color: var(--em-ink, #1f2416);
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  border-bottom: 0;
+  box-shadow: var(--em-shadow-lg, 0 12px 36px rgba(0,0,0,.18));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.settings-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 12px;
+}
+.settings-head h3 {
+  font-size: 18px; font-weight: 800;
+  display: flex; align-items: center; gap: 8px;
+}
+.settings-head h3 svg { width: 22px; height: 22px; }
+.settings-close {
+  border: 0;
+  background: var(--em-surface-2, #f3eedd);
+  width: 32px; height: 32px; border-radius: 50%;
+  cursor: pointer;
+  color: var(--em-ink, #1f2416);
+  display: flex; align-items: center; justify-content: center;
+}
+.settings-close svg { width: 16px; height: 16px; }
+.settings-sec { padding: 6px 20px 18px; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
+.settings-sec h4 {
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--em-ink-soft, #565b47);
+  margin: 12px 0 10px;
+}
+.settings-themes { display: flex; gap: 6px; flex-wrap: wrap; }
+.settings-themes button {
+  border: 1px solid var(--em-line-strong, rgba(31,36,22,.22));
+  background: var(--em-surface, #fff);
+  color: var(--em-ink, #1f2416);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+}
+.settings-themes button.active {
+  background: var(--em-accent, #b8321c);
+  border-color: var(--em-accent, #b8321c);
+  color: #fff;
+}
+.set-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 0;
+}
+.set-row .t b { display: block; font-size: 14px; }
+.set-row .t small { font-size: 12px; color: var(--em-ink-soft, #565b47); }
+.toggle {
+  width: 48px; height: 28px; flex: none;
+  border-radius: 999px;
+  border: 0;
+  background: var(--em-moss-strong, #4e5d33);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+.toggle::after {
+  content: "";
+  position: absolute; top: 3px; right: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  transition: right .15s ease;
+}
+.toggle.off { background: var(--em-ink-soft, #565b47); }
+.toggle.off::after { right: 23px; }
+.settings-danger {
+  color: var(--em-accent, #b8321c);
+  font: inherit; font-weight: 700; font-size: 14px;
+  background: none; border: 0; cursor: pointer;
+  padding: 12px 0;
+}
+
+/* Tema Pixel: sheet gelap */
+html[data-theme="pixel"] .settings-sheet {
+  background: #131c2e;
+  color: #e6edf7;
+  border-color: #00e87a;
+}
+html[data-theme="pixel"] .gear-btn {
+  background: #131c2e;
+  border-color: #00e87a;
+  color: #00e87a;
+}
+html[data-theme="pixel"] .settings-themes button {
+  background: #0a0e1a;
+  color: #e6edf7;
+  border-color: #2a3a55;
+}
+html[data-theme="pixel"] .settings-themes button.active {
+  background: #00e87a;
+  border-color: #00e87a;
+  color: #0a0e1a;
+}
+html[data-theme="pixel"] .settings-close { background: #0a0e1a; color: #e6edf7; }
