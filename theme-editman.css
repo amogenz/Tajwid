@@ -103,6 +103,7 @@ html:not([data-theme="pixel"]) body {
 html:not([data-theme="pixel"]) .scanlines,
 html:not([data-theme="pixel"]) #starfield { display: none; }
 html:not([data-theme="pixel"]) .logo-glow { display: none; }
+html:not([data-theme="pixel"]) body::before { display: none; }
 
 /* HUD atas + layar splash: latar hardcoded gelap di style.css */
 html:not([data-theme="pixel"]) .hud {
@@ -322,12 +323,12 @@ html:not([data-theme="pixel"]) .pause-score { color: var(--em-ink); }
 }
 .theme-picker-label {
   font-size: 11px; font-weight: 800; letter-spacing: .08em;
-  color: var(--em-ink-soft, inherit); padding: 0 4px 0 8px;
+  color: var(--em-ink-soft, inherit); padding: 0 2px 0 6px;
 }
 .theme-picker button {
   border: 0; background: transparent; cursor: pointer;
-  font-family: "Figtree", system-ui, sans-serif; font-size: 13px; font-weight: 700;
-  color: var(--em-ink-soft, inherit); padding: 8px 11px; border-radius: 999px;
+  font-family: "Figtree", system-ui, sans-serif; font-size: 12px; font-weight: 700;
+  color: var(--em-ink-soft, inherit); padding: 8px 9px; border-radius: 999px;
 }
 .theme-picker button.active {
   background: var(--em-surface, #fff); color: var(--em-ink, #1f2416);
