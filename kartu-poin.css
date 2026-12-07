@@ -404,6 +404,9 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
   border-radius: 12px; color: var(--em-ink-soft, #565b47);
   font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
 }
+/* Baris langkah + Laporkan: tombol lapor sebaris dengan badge LANGKAH supaya langsung terlihat. */
+.step-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.step-row .report-link-btn { width: auto; padding: 6px 10px; font-size: 12px; }
 .report-link-btn svg { width: 16px; height: 16px; }
 .report-link-btn:active { transform: scale(.98); }
 .report-card {

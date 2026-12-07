@@ -257,6 +257,9 @@ function renderStep() {
   // Hide explanation
   $('explanation-box').classList.add('hidden');
   State.locked = false;
+  // Reset data laporan langkah ini supaya tidak bocor ke langkah berikut
+  State.lastChosen = null;
+  State.lastOptions = null;
 }
 
 // ---- HANDLE ANSWER ----
@@ -386,8 +389,14 @@ function openReportModal() {
   const step = State.currentStep;
   if (!item || !step) return;
   const letters = ['A', 'B', 'C', 'D'];
-  const opts = State.lastOptions || step.options || [];
+  // Opsi diambil dari tombol yang sedang tampil (urutan acak yang dilihat user),
+  // bukan dari data langkah terakhir — supaya laporan benar walau diketuk sebelum menjawab.
+  const shownOpts = Array.from(document.querySelectorAll('#options-area .opt-btn'))
+    .map(b => b.textContent.replace(/^[A-D]\.\s*/, '').trim()).filter(Boolean);
+  const opts = shownOpts.length ? shownOpts : (step.options || []);
   const optsText = opts.map((o, i) => `${letters[i]}. ${o}`).join('\n');
+  // Sebelum menjawab, jawaban benar disembunyikan supaya pratinjau tidak membocorkan kunci.
+  const answered = State.locked;
   generatedReportText =
     'LAPORAN SOAL — TAJWID AI\n' +
     '----------------------------------\n' +
@@ -395,8 +404,8 @@ function openReportModal() {
     `Langkah: ${State.stepIndex + 1}/6\n` +
     `Pertanyaan: ${step.question}\n` +
     `Opsi:\n${optsText}\n` +
-    `Jawaban benar: ${step.correct}\n` +
-    `Jawaban saya: ${State.lastChosen || '-'}\n` +
+    `Jawaban benar: ${answered ? step.correct : '—'}\n` +
+    `Jawaban saya: ${answered ? (State.lastChosen || '-') : '(belum dijawab)'}\n` +
     '----------------------------------\n' +
     'Dikirim dari Tajwid AI (tajwid.amogenz.xyz)';
   $('report-preview-text').textContent = generatedReportText;
