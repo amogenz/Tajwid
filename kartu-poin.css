@@ -32,8 +32,8 @@
   background: var(--em-moss-soft, #e6ecd2);
   display: flex; align-items: center; justify-content: center; font-size: 20px;
 }
-.rc-brand h3 { font-size: 18px; font-weight: 800; line-height: 1.1; color: var(--em-ink, #1f2416); }
-.rc-brand p { font-size: 11px; color: var(--em-ink-soft, #565b47); font-weight: 500; }
+.rc-brand h3 { font-size: 18px; font-weight: 800; line-height: 1.1; margin: 0; color: var(--em-ink, #1f2416); }
+.rc-brand p { font-size: 11px; color: var(--em-ink-soft, #565b47); font-weight: 500; margin: 0; }
 .rc-badge-pill {
   background: var(--em-accent, #b8321c); color: #fff;
   font-size: 10px; font-weight: 800; padding: 5px 10px;
@@ -59,11 +59,13 @@
   font-size: 11px; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 .rc-user-details { flex: 1; min-width: 0; }
-.rc-main-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+/* Baris nama + pil dibuat kolom: pil (pangkat + skor) sebaris di bawah nama,
+   supaya tidak melipat ke bawah dan memanjangkan kartu di HP sempit. */
+.rc-main-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .rc-name-box { min-width: 0; }
-.rc-name-box h4 { font-size: 15px; font-weight: 700; color: var(--em-ink, #1f2416); overflow-wrap: break-word; }
+.rc-name-box h4 { font-size: 15px; font-weight: 700; margin: 0; color: var(--em-ink, #1f2416); overflow-wrap: break-word; }
 .rc-name-box span { font-size: 11px; color: var(--em-ink-soft, #565b47); overflow-wrap: break-word; }
-.rc-rank-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.rc-rank-col { display: flex; flex-direction: row; align-items: center; gap: 6px; }
 .rc-rank-pill {
   background: var(--em-moss-strong, #4e5d33); color: var(--em-bg, #faf6ea);
   font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
@@ -95,9 +97,9 @@ html[data-theme="hitam"] .rc-stat-box.blue span { color: #7fd3f7; }
 }
 .rc-arabic {
   font-family: "Noto Naskh Arabic", serif; font-size: 20px; font-weight: 700;
-  margin-bottom: 2px; direction: rtl; color: var(--em-ink, #1f2416);
+  margin: 0 0 4px; direction: rtl; color: var(--em-ink, #1f2416);
 }
-.rc-translation { font-size: 12px; color: var(--em-ink-soft, #565b47); font-style: italic; }
+.rc-translation { font-size: 12px; color: var(--em-ink-soft, #565b47); font-style: italic; margin: 0; }
 .rc-footer { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 .rc-web-url { font-weight: 700; color: var(--em-ink-soft, #565b47); }
 .rc-from-brand { color: var(--em-ink-soft, #565b47); }
@@ -258,7 +260,10 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 .story-slide .slide-kicker { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--em-moss-strong, #4e5d33); }
 .story-slide .slide-big { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(76px, 21vw, 100px); font-weight: 400; line-height: 1; margin: 16px 0 4px; color: var(--em-ink, #1f2416); }
 .story-slide .slide-big small { font-size: .45em; font-family: "Figtree", system-ui, sans-serif; font-weight: 800; color: var(--em-ink-soft, #565b47); }
-.story-slide p { font-size: 15px; line-height: 1.6; color: var(--em-ink-soft, #565b47); }
+/* Hanya slide teks (bukan slide kartu): <p> di dalam kartu poin punya aturan
+   sendiri (.rc-brand p 11px, .rc-arabic 20px, .rc-translation 12px) dan
+   aturan umum ini sempat menimpanya karena spesifisitasnya lebih tinggi. */
+.story-slide:not(.story-card-slide) p { font-size: 15px; line-height: 1.6; color: var(--em-ink-soft, #565b47); }
 .wrapped-bar { height: 12px; border-radius: 999px; background: var(--em-surface-2, #f3eedd); overflow: hidden; margin-top: 12px; }
 .wrapped-bar i { display: block; height: 100%; background: var(--em-moss-strong, #4e5d33); border-radius: 999px; }
 .wrapped-bar.red i { background: var(--em-accent, #b8321c); }
@@ -274,7 +279,7 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 .story-card-slide > * { flex-shrink: 0; } /* kartu + tombol jangan ikut mengecil saat slide di-scroll */
 .story-card-slide .slot-label {
   font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--em-ink-soft, #565b47); margin-bottom: 12px; text-align: center;
+  color: var(--em-ink-soft, #565b47); margin: 0 0 12px; text-align: center;
 }
 .story-tap { position: absolute; top: 0; bottom: 0; z-index: 20; }
 .story-tap.left { left: 0; width: 30%; }
