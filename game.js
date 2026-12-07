@@ -3,7 +3,12 @@
 //  game.js — Main Game Controller
 // ================================================
 
-import { AMOGENZ_DB_TAJWID } from './amogenzdb-tajwid.js?v=2';
+// DB TAJWID — SELALU FRESH: diimpor dinamis dengan ?v=Date.now() supaya
+// tiap buka halaman memakai DB terbaru dari server, tanpa perlu naikkan
+// ?v= manual tiap edit DB (pelajaran 8 Des 2026: edit DB kebaca lama
+// karena impor statis tanpa versi). DB cuma ~56 KB, jadi unduh ulang
+// tiap load masih ringan. DB hanya dipakai di Game.init(), bukan saat load.
+const { AMOGENZ_DB_TAJWID } = await import('./amogenzdb-tajwid.js?v=' + Date.now());
 
 // ---- PIXEL SOUND ENGINE ----
 const SFX = (() => {
