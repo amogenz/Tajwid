@@ -10,7 +10,7 @@
        sebelum stylesheet sempat dimuat saat pindah halaman. -->
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=6" />
+  <link rel="stylesheet" href="kartu-poin.css?v=7" />
   <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -34,6 +34,9 @@
     <div id="wrapped-content">
       <div class="story" id="story">
         <div class="story-progress" id="story-progress"><i class="now"></i><i></i><i></i><i></i><i></i></div>
+        <button type="button" class="story-pause" id="story-pause" aria-label="Jeda"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+        <button type="button" class="story-nav-btn hidden" id="story-prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="story-nav-btn" id="story-next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         <!-- 1. Cover -->
         <section class="story-slide cover now">
           <div class="story-watermark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
@@ -200,7 +203,12 @@
       var bars = Array.prototype.slice.call(document.querySelectorAll('#story-progress i'));
       var progress = $('story-progress');
       var hint = $('story-hint');
-      var cur = 0, timer = null;
+      var pauseBtn = $('story-pause');
+      var prevBtn = $('story-prev');
+      var nextBtn = $('story-next');
+      var ICO_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+      var ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      var cur = 0, timer = null, paused = false;
       function show(n) {
         cur = Math.max(0, Math.min(slides.length - 1, n));
         slides.forEach(function (s, i) { s.classList.toggle('now', i === cur); });
@@ -213,11 +221,29 @@
         story.classList.toggle('on-light', light);
         story.classList.toggle('on-last', cur === slides.length - 1);
         hint.style.display = cur === slides.length - 1 ? 'none' : 'block';
+        prevBtn.classList.toggle('hidden', cur === 0);
+        nextBtn.classList.toggle('hidden', cur === slides.length - 1);
         clearTimeout(timer);
-        if (cur < slides.length - 1) timer = setTimeout(function () { show(cur + 1); }, 6000);
+        if (!paused && cur < slides.length - 1) timer = setTimeout(function () { show(cur + 1); }, 6000);
       }
       $('story-tap-right').addEventListener('click', function () { show(cur + 1); });
       $('story-tap-left').addEventListener('click', function () { show(cur - 1); });
+      prevBtn.addEventListener('click', function () { show(cur - 1); });
+      nextBtn.addEventListener('click', function () { show(cur + 1); });
+      pauseBtn.addEventListener('click', function () {
+        paused = !paused;
+        story.classList.toggle('paused', paused);
+        pauseBtn.innerHTML = paused ? ICO_PLAY : ICO_PAUSE;
+        pauseBtn.setAttribute('aria-label', paused ? 'Lanjutkan' : 'Jeda');
+        if (paused) {
+          clearTimeout(timer);
+        } else {
+          // Mulai ulang bilah progres + timer dari nol supaya sinkron.
+          bars[cur].classList.remove('now');
+          void bars[cur].offsetWidth;
+          show(cur);
+        }
+      });
       bars.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight') show(cur + 1);
