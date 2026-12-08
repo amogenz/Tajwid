@@ -428,3 +428,102 @@ html[data-theme="pixel"] .story-pause { background: #131c2e; border-color: #00e8
 }
 .report-actions { display: flex; gap: 8px; }
 .report-actions .pixel-btn { flex: 1; }
+
+/* ---------- Papan Wrapped online (papan.html) ---------- */
+/* Mengikuti mockup v1 yang di-ACC Bos (8 Des 2026): Editman, 1 kolom
+   max 480px, spanduk batas 93%, kartu masuk / kartuku, daftar peringkat. */
+.papan-page {
+  min-height: 100%; margin: 0;
+  background: var(--em-bg, #faf6ea); color: var(--em-ink, #1f2416);
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.papan-wrap { max-width: 480px; margin: 0 auto; padding: 0 20px 120px; }
+.papan-back { display: inline-block; margin: 16px 0 4px; font-size: 13px; font-weight: 700; color: var(--em-ink-soft, #565b47); text-decoration: none; }
+.papan-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--em-moss-strong, #4e5d33); text-transform: uppercase; margin-top: 8px; }
+.papan-title { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.05; margin: 6px 0; color: var(--em-ink, #1f2416); }
+.papan-sub { font-size: 13px; color: var(--em-ink-soft, #565b47); line-height: 1.5; }
+.papan-week-pill {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+  background: var(--em-moss-soft, #e6ecd2); color: var(--em-moss-strong, #4e5d33);
+  font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+}
+.papan-week-pill svg { width: 14px; height: 14px; }
+.papan-threshold {
+  margin-top: 14px; padding: 14px; border-radius: 14px;
+  background: var(--em-surface-2, #f3eedd); border: 1px dashed var(--em-moss-strong, #4e5d33);
+  font-size: 13px; line-height: 1.55; color: var(--em-ink, #1f2416);
+}
+.papan-threshold b { color: var(--em-moss-strong, #4e5d33); }
+.papan-login-card {
+  background: var(--em-surface, #fff); border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  border-radius: 20px; padding: 20px; text-align: center;
+  box-shadow: var(--em-shadow-lg, 0 12px 36px rgba(0,0,0,.18)); margin-top: 14px;
+}
+.papan-login-logo {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px;
+  background: var(--em-moss-soft, #e6ecd2); display: flex; align-items: center; justify-content: center; color: var(--em-moss-strong, #4e5d33);
+}
+.papan-login-logo svg { width: 30px; height: 30px; }
+.papan-login-card h2 { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+.papan-login-card p { font-size: 13px; color: var(--em-ink-soft, #565b47); line-height: 1.55; margin: 0 0 14px; }
+.papan-my-card {
+  background: var(--em-surface, #fff); border: 2px solid var(--em-moss-strong, #4e5d33);
+  border-radius: 20px; padding: 16px;
+  box-shadow: var(--em-shadow-lg, 0 12px 36px rgba(0,0,0,.18)); margin-top: 14px;
+}
+.papan-my-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--em-moss-strong, #4e5d33); text-transform: uppercase; margin-bottom: 10px; }
+.papan-rank-row { display: flex; align-items: center; gap: 12px; }
+.papan-rank-num {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 22px; color: #fff; background: var(--em-moss, #b7c58f);
+}
+.papan-rank-num.gold { background: linear-gradient(135deg, #d39a4b, #f1e3c4); color: #7a4a10; }
+.papan-rank-num.silver { background: linear-gradient(135deg, #9aa0a6, #e8eaed); color: #3c4043; }
+.papan-rank-num.bronze { background: linear-gradient(135deg, #b07845, #e8b48a); color: #5d2f0e; }
+.papan-who { flex: 1; min-width: 0; }
+.papan-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; overflow-wrap: break-word; }
+.papan-tag-kamu { font-size: 10px; font-weight: 800; background: var(--em-moss-strong, #4e5d33); color: var(--em-bg, #faf6ea); padding: 2px 7px; border-radius: 999px; flex: none; }
+.papan-meta { font-size: 12px; color: var(--em-ink-soft, #565b47); margin-top: 2px; }
+.papan-pill-rank { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 800; background: var(--em-moss-strong, #4e5d33); color: var(--em-bg, #faf6ea); padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+.papan-score-big { text-align: right; flex: none; }
+.papan-score-big .pct { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: 30px; line-height: 1; color: var(--em-ink, #1f2416); }
+.papan-score-big .pts { font-size: 11px; color: var(--em-ink-soft, #565b47); margin-top: 2px; }
+.papan-board-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--em-ink-soft, #565b47); margin: 20px 0 10px; }
+.papan-board { display: flex; flex-direction: column; gap: 8px; }
+.papan-row { display: flex; align-items: center; gap: 12px; background: var(--em-surface, #fff); border: 1px solid var(--em-line, rgba(31,36,22,.12)); border-radius: 16px; padding: 12px 14px; }
+.papan-row.me { border: 2px solid var(--em-moss-strong, #4e5d33); }
+.papan-row .papan-rank-num { width: 36px; height: 36px; font-size: 18px; }
+.papan-row .papan-score-big .pct { font-size: 24px; }
+.papan-foot-note { margin-top: 16px; font-size: 12px; color: var(--em-ink-soft, #565b47); line-height: 1.6; text-align: center; }
+.papan-empty {
+  text-align: center; padding: 32px 20px; margin-top: 14px;
+  background: var(--em-surface, #fff); border: 1px solid var(--em-line, rgba(31,36,22,.12)); border-radius: 20px;
+}
+.papan-empty svg.moon-big { width: 48px; height: 48px; color: #d39a4b; }
+.papan-empty h3 { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: 26px; font-weight: 400; margin-top: 8px; }
+.papan-empty p { color: var(--em-ink-soft, #565b47); margin: 12px 0 20px; font-size: 13px; line-height: 1.6; }
+.papan-loading { text-align: center; color: var(--em-ink-soft, #565b47); font-size: 13px; padding: 24px 0; }
+.papan-share-note { font-size: 12px; color: var(--em-ink-soft, #565b47); line-height: 1.55; text-align: center; margin-top: 10px; }
+#btn-share-papan:disabled { opacity: .55; cursor: default; }
+/* Bagian Akun di lembar Pengaturan (diisi auth.js: nama + tombol Masuk/Keluar). */
+.settings-account-row { display: flex; align-items: center; gap: 10px; }
+.settings-account-row .t { flex: 1; min-width: 0; }
+.settings-account-row .t b { display: block; font-size: 14px; overflow-wrap: break-word; }
+.settings-account-row .t small { font-size: 12px; color: var(--em-ink-soft, #565b47); }
+.settings-account-btn {
+  flex: none; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--em-line-strong, rgba(31,36,22,.22));
+  background: var(--em-surface, #fff); color: var(--em-ink, #1f2416);
+}
+.settings-account-btn.primary { background: var(--em-accent, #b8321c); border-color: var(--em-accent, #b8321c); color: #fff; }
+html[data-theme="pixel"] .papan-page { background: #0a0e1a; color: #e8f0ff; }
+html[data-theme="pixel"] .papan-login-card,
+html[data-theme="pixel"] .papan-my-card,
+html[data-theme="pixel"] .papan-row,
+html[data-theme="pixel"] .papan-empty { background: #131c2e; border-color: #2a3a5c; }
+html[data-theme="pixel"] .papan-my-card,
+html[data-theme="pixel"] .papan-row.me { border-color: #00e87a; }
+html[data-theme="pixel"] .papan-threshold { background: #131c2e; border-color: #00e87a; }
+html[data-theme="pixel"] .papan-week-pill { background: #1a2438; color: #00e87a; }

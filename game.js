@@ -506,11 +506,19 @@ function showMilestone(correct, wrong, word, onNext, isLast) {
   }
 
   // Tombol: fase terakhir -> LIHAT KARTU POIN (data hasil disimpan dulu),
-  // fase biasa -> LANJUT
+  // fase biasa -> LANJUT. Fase terakhir juga menampilkan tombol
+  // BAGIKAN KE PAPAN (hasil sesi sudah lengkap di sini).
   const btnNext = $('btn-phase-next');
   const btnKartu = $('btn-phase-kartu');
+  const btnPapan = $('btn-phase-papan');
+  const notePapan = $('phase-papan-note');
   btnNext.style.display = isLast ? 'none' : '';
   btnKartu.style.display = isLast ? '' : 'none';
+  btnPapan.style.display = isLast ? '' : 'none';
+  if (!isLast && notePapan) notePapan.style.display = 'none';
+  if (isLast && window.TajwidPapan) {
+    window.TajwidPapan.wireShareButton(btnPapan, notePapan, buildResultData());
+  }
 
   // Tampilkan overlay
   const overlay = $('milestone-overlay');
@@ -597,6 +605,10 @@ function showResult() {
   $('kp-accuracy').textContent = result.pct + '%';
   $('kp-correct').textContent = result.correct;
   $('kp-wrong').textContent = result.wrong;
+  // Bagikan ke Papan Wrapped (butuh login Akun AMOGENZ + akurasi >= 93%).
+  if (window.TajwidPapan) {
+    window.TajwidPapan.wireShareButton($('btn-share-papan'), $('papan-share-note'), result);
+  }
   Screens.go('result');
 }
 

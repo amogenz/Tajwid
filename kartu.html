@@ -10,7 +10,7 @@
        sebelum stylesheet sempat dimuat saat pindah halaman. -->
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=11" />
+  <link rel="stylesheet" href="kartu-poin.css?v=12" />
   <link rel="stylesheet" href="tabbar.css?v=4" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -118,6 +118,9 @@
           <div style="margin-top:14px">
             <button id="btn-share-card" class="btn btn-primary" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>BAGIKAN KARTU</button>
             <button id="btn-download-card" class="btn btn-secondary" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>UNDUH PNG</button>
+            <button id="btn-share-papan" class="btn btn-primary" style="width:100%">BAGIKAN KE PAPAN</button>
+            <p id="papan-share-note" class="papan-share-note" style="display:none"></p>
+            <a href="papan.html" class="btn btn-secondary" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H5a3 3 0 0 0 3 4M16 5h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg>LIHAT PAPAN WRAPPED</a>
             <a href="index.html" class="btn btn-secondary" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>MAIN LAGI</a>
           </div>
         </section>
@@ -141,6 +144,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="pengaturan.js?v=1"></script>
   <script src="share-poster.js?v=1"></script>
+  <script src="auth.js?v=1"></script>
+  <script src="share-papan.js?v=1"></script>
   <script>
     // ---- Ikon SVG (dipakai JS untuk isi dinamis) ----
     var ICO_STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.6.8-4.8 4.6 1.2 6.6L12 17l-5.9 3.2 1.2-6.6L2.5 9l6.6-.8z"/></svg>';
@@ -306,6 +311,13 @@
       } catch (e) {}
       btn.innerHTML = ICO_DOWNLOAD;
     });
+
+    // ---- Bagikan ke Papan Wrapped (butuh login Akun AMOGENZ + akurasi >= 93%) ----
+    if (window.TajwidPapan && saved) {
+      var pr = Object.assign({}, saved);
+      pr.pct = saved.total > 0 ? Math.round(saved.correct / saved.total * 100) : 0;
+      window.TajwidPapan.wireShareButton($('btn-share-papan'), $('papan-share-note'), pr);
+    }
   </script>
 
   <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin) ===== -->
@@ -325,6 +337,8 @@
         <button type="button" class="settings-close" data-settings-close aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="settings-sec">
+        <h4>Akun</h4>
+        <div id="settings-account">Memuat…</div>
         <h4>Tema</h4>
         <div class="settings-themes">
           <button type="button" data-theme="terang" class="active">Terang</button>

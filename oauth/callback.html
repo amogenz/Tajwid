@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Masuk dengan AMOGENZ… — Tajwid AI</title>
+<style>
+body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+.box{text-align:center;padding:24px;max-width:360px}
+.box .moon{width:56px;height:56px;border-radius:16px;background:#e6ecd2;color:#4e5d33;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.box .moon svg{width:30px;height:30px}
+.spin{width:28px;height:28px;border:3px solid #b7c58f;border-top-color:#4e5d33;border-radius:50%;margin:16px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#msg{font-weight:700}
+.err{color:#b8321c}
+.box a{color:#b8321c;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="moon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
+  <div class="spin" id="spin"></div>
+  <p id="msg">Masuk dengan AMOGENZ…</p>
+  <p id="back" hidden><a href="/papan.html">Kembali ke Papan Wrapped</a></p>
+</div>
+<script>
+// Callback OAuth Tajwid AI — pola My Nahwu web (oauth/callback.html)
+// yang sudah live, disesuaikan: klien tajwid-ai, redirect_uri
+// https://tajwid.amogenz.xyz/oauth/callback.html, kunci
+// localStorage tajwid_amgz_*, kembali ke halaman asal (allowlist).
+// Langkah firebase-token TIDAK di sini (lazily saat kirim skor,
+// supaya callback tetap cepat dan login tidak gagal bila akun
+// Firebase belum tertaut). Identitas = amgz_id (sub userinfo).
+(function () {
+  var ACC = 'https://account.amogenz.xyz';
+  var CLIENT_ID = 'tajwid-ai';
+  var REDIRECT = 'https://tajwid.amogenz.xyz/oauth/callback.html';
+  var ALLOWED_RETURN = ['/papan.html', '/kartu.html', '/index.html', '/'];
+
+  var msgEl = document.getElementById('msg');
+  var spinEl = document.getElementById('spin');
+  var backEl = document.getElementById('back');
+
+  function msg(t, err) {
+    msgEl.textContent = t;
+    if (err) {
+      msgEl.className = 'err';
+      spinEl.style.display = 'none';
+      backEl.hidden = false;
+    }
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  (async function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var code = q.get('code');
+      var err = q.get('error');
+      var retState = q.get('state');
+      if (err) throw new Error('Login dibatalkan.');
+      if (!code) throw new Error('Kode tidak ditemukan.');
+      // PKCE verifier di localStorage (tahan pindah tab, dibersihkan setelah pakai)
+      var verifier = lsGet('tajwid_pkce_v');
+      if (!verifier) throw new Error('Sesi login kedaluwarsa. Coba lagi.');
+      // Verifikasi state (CSRF) — fail-closed: state tak cocok = berhenti
+      var savedState = lsGet('tajwid_oauth_state');
+      var returnTo = lsGet('tajwid_oauth_return') || '/papan.html';
+      lsDel('tajwid_pkce_v');
+      lsDel('tajwid_oauth_state');
+      lsDel('tajwid_oauth_return');
+      if (ALLOWED_RETURN.indexOf(returnTo) < 0) returnTo = '/papan.html';
+      if (savedState && retState !== savedState) throw new Error('State tidak cocok. Coba lagi.');
+
+      msg('Menukar kode…');
+      var tr = await fetch(ACC + '/api/oauth/token', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'authorization_code', code: code,
+          redirect_uri: REDIRECT, client_id: CLIENT_ID,
+          code_verifier: verifier,
+        }),
+      });
+      var tokens = await tr.json().catch(function () { return {}; });
+      if (!tr.ok) throw new Error(tokens.error_description || tokens.error || 'Gagal menukar kode.');
+
+      msg('Mengambil profil…');
+      var ur = await fetch(ACC + '/api/oauth/userinfo', {
+        headers: { 'Authorization': 'Bearer ' + tokens.access_token },
+      });
+      var me = await ur.json().catch(function () { return {}; });
+      if (!ur.ok || !me.sub) throw new Error('Gagal mengambil profil Akun AMOGENZ.');
+
+      // Simpan identitas + token di perangkat ini saja (localStorage origin Tajwid).
+      // JANGAN simpan sandi — tidak ada sandi yang pernah lewat sini.
+      var now = Date.now();
+      lsSet('tajwid_amgz_access', tokens.access_token);
+      if (tokens.refresh_token) lsSet('tajwid_amgz_refresh', tokens.refresh_token);
+      lsSet('tajwid_amgz_expires_at', String(now + (tokens.expires_in || 3600) * 1000));
+      lsSet('tajwid_amgz_id', me.sub);
+      lsSet('tajwid_amgz_username', me.preferred_username || '');
+      lsSet('tajwid_amgz_name', me.name || me.preferred_username || '');
+      lsSet('tajwid_amgz_email', me.email || '');
+      if (me.picture) lsSet('tajwid_amgz_picture', me.picture);
+      lsSet('tajwid_amgz_linked_at', String(now));
+
+      msg('Terhubung! Membuka Tajwid AI…');
+      location.href = returnTo;
+    } catch (e) {
+      msg('Gagal: ' + (e.message || 'coba lagi.'), true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
