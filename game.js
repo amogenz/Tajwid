@@ -254,12 +254,38 @@ function renderStep() {
     }, 80 + i * 60);
   });
 
-  // Hide explanation
-  $('explanation-box').classList.add('hidden');
+  // Hide feedback pop-up (bila masih terbuka dari langkah sebelumnya)
+  hideFeedback();
   State.locked = false;
   // Reset data laporan langkah ini supaya tidak bocor ke langkah berikut
   State.lastChosen = null;
   State.lastOptions = null;
+}
+
+// ---- RIWAYAT SALAH (evaluasi di Profil) ----
+// Hanya jawaban salah yang dicatat, terbaru dulu, cap 100 entri.
+function recordMistake(item, step, stepNum, chosen, correct) {
+  try {
+    if (!item || !step) return;
+    const list = JSON.parse(localStorage.getItem('tajwid-mistakes') || '[]');
+    if (!Array.isArray(list)) return;
+    list.unshift({
+      t: Date.now(),
+      lafadz: item.word || '',
+      step: stepNum,
+      question: step.question || '',
+      correct: correct,
+      chosen: chosen,
+    });
+    localStorage.setItem('tajwid-mistakes', JSON.stringify(list.slice(0, 100)));
+  } catch (e) { /* riwayat gagal tersimpan: game tetap jalan */ }
+}
+
+function hideFeedback() {
+  const ov = $('feedback-overlay');
+  if (!ov) return;
+  ov.classList.remove('show');
+  ov.classList.add('hidden');
 }
 
 // ---- HANDLE ANSWER ----
@@ -312,24 +338,26 @@ async function handleAnswer(chosen, correct, explanation, allOpts) {
 
   updateHUD();
 
-  // Show explanation
-  const box = $('explanation-box');
-  box.classList.remove('hidden');
-  const header = box.querySelector('.expl-header');
-  header.className = 'expl-header ' + (isCorrect ? 'correct' : 'wrong');
-  $('expl-icon').innerHTML = isCorrect ? ICO.check : ICO.cross;
-  $('expl-title').textContent = isCorrect ? 'BENAR!' : 'KURANG TEPAT!';
-  $('expl-text').textContent = explanation;
+  // Catat jawaban salah untuk Riwayat Salah di Profil
+  if (!isCorrect) recordMistake(State.currentItem, State.currentStep, State.stepIndex + 1, chosen, correct);
 
-  // Auto scroll explanation into view
-  setTimeout(() => {
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 100);
+  // Show feedback pop-up di tengah layar (ala My Nahwu)
+  const ov = $('feedback-overlay');
+  const icon = $('expl-icon');
+  icon.className = 'fb-icon ' + (isCorrect ? 'correct' : 'wrong');
+  icon.innerHTML = isCorrect ? ICO.check : ICO.cross;
+  const title = $('expl-title');
+  title.className = 'fb-title ' + (isCorrect ? 'correct' : 'wrong');
+  title.textContent = isCorrect ? 'BENAR!' : 'KURANG TEPAT!';
+  $('expl-text').textContent = explanation;
+  ov.classList.remove('hidden');
+  requestAnimationFrame(() => ov.classList.add('show'));
 }
 
 // ---- NEXT STEP / NEXT ITEM ----
 function advance() {
   SFX.next();
+  hideFeedback();
   const item = State.currentItem;
 
   if (!State.isLastStep) {
@@ -771,7 +799,7 @@ document.addEventListener('keydown', (e) => {
       const btns = $('options-area').querySelectorAll('.opt-btn');
       if (btns[idx] && !btns[idx].disabled) btns[idx].click();
     }
-    if (e.key === 'Enter' && !$('explanation-box').classList.contains('hidden')) {
+    if (e.key === 'Enter' && !$('feedback-overlay').classList.contains('hidden')) {
       advance();
     }
   }

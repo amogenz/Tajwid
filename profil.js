@@ -22,6 +22,80 @@
     catch (e) { return null; }
   }
 
+  function readMistakes() {
+    try {
+      var list = JSON.parse(localStorage.getItem('tajwid-mistakes') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function fmtWhen(t) {
+    try {
+      var d = new Date(t);
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) +
+        ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  // Riwayat Salah — dikelompokkan per lafadz+langkah (terbaru dulu),
+  // dengan jumlah salah + kapan terakhir salah. Data lokal saja.
+  function renderEval() {
+    var box = $('pf-eval'), empty = $('pf-eval-empty');
+    if (!box || !empty) return;
+    var list = readMistakes();
+    if (!list.length) {
+      box.style.display = 'none';
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+    box.style.display = '';
+    var groups = [], byKey = {};
+    list.forEach(function (m) {
+      var key = (m.lafadz || '') + '|' + (m.step || 0);
+      if (!byKey[key]) {
+        byKey[key] = { lafadz: m.lafadz || '', step: m.step || 0, count: 0, last: 0, correct: m.correct || '', chosen: '' };
+        groups.push(byKey[key]);
+      }
+      var g = byKey[key];
+      g.count++;
+      if (m.t && m.t >= g.last) { g.last = m.t; g.chosen = m.chosen || ''; g.correct = m.correct || g.correct; }
+    });
+    groups.sort(function (a, b) { return b.last - a.last; });
+    var top = null;
+    groups.forEach(function (g) { if (!top || g.count > top.count) top = g; });
+    var sum = $('pf-eval-summary');
+    sum.textContent = '';
+    var b1 = document.createElement('b');
+    b1.textContent = list.length;
+    sum.appendChild(b1);
+    sum.appendChild(document.createTextNode(' jawaban salah · paling sering salah: '));
+    var b2 = document.createElement('b');
+    b2.textContent = top ? top.lafadz : '—';
+    sum.appendChild(b2);
+    if (top) sum.appendChild(document.createTextNode(' (' + top.count + '×)'));
+    var rows = $('pf-eval-rows');
+    rows.innerHTML = '';
+    groups.forEach(function (g) {
+      var row = document.createElement('div');
+      row.className = 'eval-row';
+      var word = document.createElement('div');
+      word.className = 'eval-word';
+      word.textContent = g.lafadz + ' ';
+      var sp = document.createElement('span');
+      sp.textContent = '· Langkah ' + g.step;
+      word.appendChild(sp);
+      var det = document.createElement('div');
+      det.className = 'eval-detail';
+      det.textContent = 'Benar: ' + g.correct + ' · Kamu jawab: ' + g.chosen;
+      var meta = document.createElement('div');
+      meta.className = 'eval-meta';
+      meta.textContent = 'Salah ' + g.count + '× · terakhir ' + fmtWhen(g.last);
+      row.appendChild(word);
+      row.appendChild(det);
+      row.appendChild(meta);
+      rows.appendChild(row);
+    });
+  }
+
   function init() {
     var me = window.TajwidAuth ? window.TajwidAuth.getIdentity() : null;
     var guest = $('profil-guest'), logged = $('profil-logged');
@@ -35,6 +109,8 @@
 
     $('pf-name').textContent = me.name || me.username || 'Pengguna AMOGENZ';
     $('pf-meta').textContent = (me.username ? '@' + me.username : (me.email || '')) + ' · Akun AMOGENZ';
+
+    renderEval();
 
     var last = readLast();
     var card = $('pf-my-card'), note = $('pf-not-on-board'), empty = $('pf-empty');

@@ -152,11 +152,13 @@ html[data-theme="hitam"] .rc-stat-box.blue span { color: #7fd3f7; }
 .rc-watermark svg { width: 13rem; height: 13rem; }
 .wrapped-empty svg.moon-big { width: 48px; height: 48px; color: #d39a4b; }
 .pixel-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
-.btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
 .btn {
-  display: block; width: 100%; border: 0; border-radius: 16px; height: 56px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; border: 0; border-radius: 16px; box-sizing: border-box;
+  min-height: 56px; height: auto; padding: 12px 16px;
   font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
-  text-align: center; line-height: 56px;
+  text-align: center; line-height: 1.35;
 }
 .btn-primary { background: var(--em-accent, #b8321c); color: #fff; box-shadow: var(--em-shadow-sm, 0 1px 2px rgba(31,36,22,.06)); }
 .btn-secondary {
@@ -569,3 +571,49 @@ html[data-theme="pixel"] .papan-week-pill { background: #1a2438; color: #00e87a;
 html[data-theme="pixel"] .profil-page { background: #0a0e1a; color: #e8f0ff; }
 html[data-theme="pixel"] .profil-account { background: #131c2e; border-color: #2a3a5c; }
 html[data-theme="pixel"] .profil-mini-stat { background: #1a2438; }
+
+/* ---------- Evaluasi · Riwayat Salah (Profil) ---------- */
+.profil-eval {
+  background: var(--em-surface, #fff); border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  border-radius: 20px; padding: 16px; margin-top: 14px;
+  box-shadow: var(--em-shadow-lg, 0 12px 36px rgba(0,0,0,.18));
+}
+.eval-summary { font-size: 13px; line-height: 1.55; margin-bottom: 6px; }
+.eval-summary b { color: var(--em-moss-strong, #4e5d33); }
+.eval-row { padding: 12px 0; border-top: 1px solid var(--em-line, rgba(31,36,22,.12)); }
+.eval-row:first-of-type { border-top: 0; }
+.eval-word { font-size: 16px; font-weight: 800; }
+.eval-word span { font-size: 12px; color: var(--em-ink-soft, #565b47); font-weight: 700; }
+.eval-detail { font-size: 12px; color: var(--em-ink-soft, #565b47); line-height: 1.5; margin-top: 2px; }
+.eval-meta { font-size: 11px; font-weight: 700; color: var(--em-accent, #b8321c); margin-top: 4px; }
+.eval-note { font-size: 11px; color: var(--em-ink-soft, #565b47); line-height: 1.5; margin-top: 10px; }
+
+/* ---------- Pop-up feedback jawaban (ala My Nahwu) ---------- */
+.feedback-card {
+  background: var(--em-surface, #fff); border-radius: 20px;
+  width: 100%; max-width: 320px; text-align: center; padding: 22px 20px 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  animation: fbPop .18s ease;
+}
+@keyframes fbPop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+.fb-icon {
+  width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%;
+  background: var(--em-moss-soft, #e6ecd2); color: var(--em-moss-strong, #4e5d33);
+  display: flex; align-items: center; justify-content: center;
+}
+.fb-icon svg { width: 28px; height: 28px; }
+.fb-icon.wrong { background: #fbe9e5; color: var(--em-accent, #b8321c); }
+.fb-title { font-size: 20px; font-weight: 800; color: var(--em-moss-strong, #4e5d33); }
+.fb-title.wrong { color: var(--em-accent, #b8321c); }
+.fb-msg { font-size: 13px; color: var(--em-ink-soft, #565b47); line-height: 1.55; margin: 8px 0 16px; text-align: left; }
+
+/* ---------- Varian Pixel: evaluasi + pop-up feedback ---------- */
+html[data-theme="pixel"] .profil-eval { background: #131c2e; border-color: #2a3a5c; }
+html[data-theme="pixel"] .feedback-card { background: #131c2e; border: 3px solid #00e87a; border-radius: 4px; }
+html[data-theme="pixel"] .fb-icon { background: #0a0e1a; color: #00e87a; border-radius: 4px; }
+html[data-theme="pixel"] .fb-icon.wrong { background: #0a0e1a; color: #ff5a5a; }
+html[data-theme="pixel"] .fb-title { color: #00e87a; }
+html[data-theme="pixel"] .fb-title.wrong { color: #ff5a5a; }
+html[data-theme="pixel"] .fb-msg { color: #b0c8e0; }
+html[data-theme="pixel"] .eval-summary b { color: #00e87a; }
+html[data-theme="pixel"] .eval-meta { color: #ff5a5a; }

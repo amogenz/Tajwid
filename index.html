@@ -132,7 +132,7 @@
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="style.css?v=1" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=13" />
+  <link rel="stylesheet" href="kartu-poin.css?v=14" />
   <link rel="stylesheet" href="tabbar.css?v=5" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -261,15 +261,6 @@
           <!-- dynamically filled -->
         </div>
 
-        <!-- Explanation box -->
-        <div id="explanation-box" class="explanation-box hidden">
-          <div class="expl-header">
-            <span id="expl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
-            <span id="expl-title">BENAR!</span>
-          </div>
-          <p id="expl-text"></p>
-          <button id="btn-next" class="pixel-btn pixel-btn--primary">LANJUT <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;vertical-align:-3px;margin-left:2px"><path d="M8 5v14l11-7z"/></svg></button>
-        </div>
       </div>
 
       <!-- COMBO / FEEDBACK FLASH -->
@@ -391,6 +382,16 @@
     </div>
   </div>
 
+  <!-- ===== POP-UP FEEDBACK JAWABAN (ala My Nahwu: tengah layar) ===== -->
+  <div id="feedback-overlay" class="milestone-overlay hidden">
+    <div class="feedback-card">
+      <div class="fb-icon" id="expl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+      <div class="fb-title" id="expl-title">BENAR!</div>
+      <p class="fb-msg" id="expl-text"></p>
+      <button id="btn-next" class="btn btn-primary" type="button">LANJUT <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+
   <!-- ===== MODAL LAPORKAN SOAL (pratinjau -> salin -> DM IG @nahwuos) ===== -->
   <div id="report-overlay" class="milestone-overlay hidden">
     <div class="report-card result-card">
@@ -417,7 +418,7 @@
   <script src="share-poster.js?v=1"></script>
   <script src="auth.js?v=2"></script>
   <script src="share-papan.js?v=1"></script>
-  <script type="module" src="game.js?v=12"></script>
+  <script type="module" src="game.js?v=13"></script>
 
   <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin / Profil) ===== -->
   <nav class="tabbar" aria-label="Navigasi utama">

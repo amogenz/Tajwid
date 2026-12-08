@@ -10,7 +10,7 @@
        sebelum stylesheet sempat dimuat saat pindah halaman. -->
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=13" />
+  <link rel="stylesheet" href="kartu-poin.css?v=14" />
   <link rel="stylesheet" href="tabbar.css?v=5" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
@@ -84,21 +84,34 @@
         <span id="pf-not-on-board-text">Main satu sesi dengan akurasi ≥ 93% supaya kartumu naik ke papan.</span>
       </div>
 
+      <div class="papan-board-title">Evaluasi · Riwayat Salah</div>
+
+      <div class="profil-eval" id="pf-eval" style="display:none">
+        <div class="eval-summary" id="pf-eval-summary"></div>
+        <div id="pf-eval-rows"></div>
+        <p class="eval-note">Riwayat salah tersimpan di HP-mu saja — buat evaluasi belajarmu.</p>
+      </div>
+
+      <div class="papan-threshold" id="pf-eval-empty" style="display:none">
+        <b>Belum ada jawaban salah — bagus!</b><br />
+        <span>Jawaban salahmu akan tercatat di sini supaya bisa dievaluasi.</span>
+      </div>
+
       <div class="papan-empty" id="pf-empty" style="display:none">
         <svg class="moon-big" viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>
         <h3>Belum ada kartu poin</h3>
         <p>Main satu sesi Tajwid AI dulu, kartumu akan muncul di sini.</p>
         <a href="index.html" class="btn btn-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>MULAI GAME</a>
       </div>
-    </div>
 
-    <p class="papan-foot-note">Kartu lengkapmu (model Story) tetap bisa dibuka dari sini. Papan global ada di tab Kartu.</p>
+      <p class="papan-foot-note">Kartu lengkapmu (model Story) tetap bisa dibuka dari sini. Papan global ada di tab Kartu.</p>
+    </div>
   </div>
 
   <script src="pengaturan.js?v=1"></script>
   <script src="auth.js?v=2"></script>
   <script src="share-papan.js?v=1"></script>
-  <script src="profil.js?v=1"></script>
+  <script src="profil.js?v=2"></script>
 
   <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin / Profil) ===== -->
   <nav class="tabbar" aria-label="Navigasi utama">
