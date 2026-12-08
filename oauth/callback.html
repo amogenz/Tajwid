@@ -21,6 +21,7 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
   <div class="moon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
   <div class="spin" id="spin"></div>
   <p id="msg">Masuk dengan AMOGENZ…</p>
+  <p id="retry" hidden><button type="button" id="btn-retry" style="background:#b8321c;color:#fff;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:800;padding:13px 22px;cursor:pointer">Coba lagi</button></p>
   <p id="back" hidden><a href="/papan.html">Kembali ke Papan Wrapped</a></p>
 </div>
 <script>
@@ -40,6 +41,8 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
   var msgEl = document.getElementById('msg');
   var spinEl = document.getElementById('spin');
   var backEl = document.getElementById('back');
+  var retryEl = document.getElementById('retry');
+  var retryBtn = document.getElementById('btn-retry');
 
   function msg(t, err) {
     msgEl.textContent = t;
@@ -47,70 +50,139 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
       msgEl.className = 'err';
       spinEl.style.display = 'none';
       backEl.hidden = false;
+    } else {
+      msgEl.className = '';
+      spinEl.style.display = '';
+      backEl.hidden = true;
+      retryEl.hidden = true;
     }
   }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  (async function () {
-    try {
-      var q = new URLSearchParams(location.search);
-      var code = q.get('code');
-      var err = q.get('error');
-      var retState = q.get('state');
-      if (err) throw new Error('Login dibatalkan.');
-      if (!code) throw new Error('Kode tidak ditemukan.');
-      // PKCE verifier di localStorage (tahan pindah tab, dibersihkan setelah pakai)
-      var verifier = lsGet('tajwid_pkce_v');
-      if (!verifier) throw new Error('Sesi login kedaluwarsa. Coba lagi.');
-      // Verifikasi state (CSRF) — fail-closed: state tak cocok = berhenti
-      var savedState = lsGet('tajwid_oauth_state');
-      var returnTo = lsGet('tajwid_oauth_return') || '/papan.html';
-      lsDel('tajwid_pkce_v');
-      lsDel('tajwid_oauth_state');
-      lsDel('tajwid_oauth_return');
-      if (ALLOWED_RETURN.indexOf(returnTo) < 0) returnTo = '/papan.html';
-      if (savedState && retState !== savedState) throw new Error('State tidak cocok. Coba lagi.');
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  var urlErr = q.get('error');
+  var retState = q.get('state');
+  var verifier = lsGet('tajwid_pkce_v');
+  var savedState = lsGet('tajwid_oauth_state');
+  var returnTo = lsGet('tajwid_oauth_return') || '/papan.html';
+  if (ALLOWED_RETURN.indexOf(returnTo) < 0) returnTo = '/papan.html';
 
-      msg('Menukar kode…');
-      var tr = await fetch(ACC + '/api/oauth/token', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          grant_type: 'authorization_code', code: code,
-          redirect_uri: REDIRECT, client_id: CLIENT_ID,
-          code_verifier: verifier,
-        }),
-      });
-      var tokens = await tr.json().catch(function () { return {}; });
-      if (!tr.ok) throw new Error(tokens.error_description || tokens.error || 'Gagal menukar kode.');
+  // Kunci sekali pakai (verifier/state) HANYA dihapus setelah sukses penuh —
+  // bila jaringan putus di tengah jalan, "Coba lagi" masih bisa memakai
+  // kode + verifier yang sama. Token disimpan segera setelah tukar kode
+  // berhasil, supaya langkah profil bisa diulang tanpa menukar ulang kode
+  // yang sudah terpakai.
+  var tokens = null;
+  var failedStep = 'token'; // 'token' | 'userinfo'
 
-      msg('Mengambil profil…');
-      var ur = await fetch(ACC + '/api/oauth/userinfo', {
-        headers: { 'Authorization': 'Bearer ' + tokens.access_token },
-      });
-      var me = await ur.json().catch(function () { return {}; });
-      if (!ur.ok || !me.sub) throw new Error('Gagal mengambil profil Akun AMOGENZ.');
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
-      // Simpan identitas + token di perangkat ini saja (localStorage origin Tajwid).
-      // JANGAN simpan sandi — tidak ada sandi yang pernah lewat sini.
-      var now = Date.now();
-      lsSet('tajwid_amgz_access', tokens.access_token);
-      if (tokens.refresh_token) lsSet('tajwid_amgz_refresh', tokens.refresh_token);
-      lsSet('tajwid_amgz_expires_at', String(now + (tokens.expires_in || 3600) * 1000));
-      lsSet('tajwid_amgz_id', me.sub);
-      lsSet('tajwid_amgz_username', me.preferred_username || '');
-      lsSet('tajwid_amgz_name', me.name || me.preferred_username || '');
-      lsSet('tajwid_amgz_email', me.email || '');
-      if (me.picture) lsSet('tajwid_amgz_picture', me.picture);
-      lsSet('tajwid_amgz_linked_at', String(now));
-
-      msg('Terhubung! Membuka Tajwid AI…');
-      location.href = returnTo;
-    } catch (e) {
-      msg('Gagal: ' + (e.message || 'coba lagi.'), true);
+  // Satu langkah fetch: diulang 1x bila gagal jaringan. Galat HTTP (4xx/5xx)
+  // dilempar langsung dengan pesan server — bukan "Failed to fetch".
+  async function fetchStep(url, opts, label) {
+    var lastErr = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        var r = await fetch(url, opts);
+        var data = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+          var m = data.error_description || data.error || '';
+          var herr = new Error(label + (m ? ': ' + m : '.'));
+          herr.http = true;
+          throw herr;
+        }
+        return data;
+      } catch (e) {
+        if (e.http) throw e;
+        lastErr = e;
+        if (attempt === 0) await sleep(1500);
+      }
     }
-  })();
+    void lastErr;
+    var nerr = new Error(label + ' gagal (jaringan). Periksa koneksimu lalu tekan Coba lagi.');
+    nerr.net = true;
+    throw nerr;
+  }
+
+  async function stepToken() {
+    msg('Menukar kode…');
+    tokens = await fetchStep(ACC + '/api/oauth/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'authorization_code', code: code,
+        redirect_uri: REDIRECT, client_id: CLIENT_ID,
+        code_verifier: verifier,
+      }),
+    }, 'Menukar kode');
+    lsSet('tajwid_amgz_access', tokens.access_token);
+    if (tokens.refresh_token) lsSet('tajwid_amgz_refresh', tokens.refresh_token);
+    lsSet('tajwid_amgz_expires_at', String(Date.now() + (tokens.expires_in || 3600) * 1000));
+    failedStep = 'userinfo';
+  }
+
+  async function stepUserinfo() {
+    var at = (tokens && tokens.access_token) || lsGet('tajwid_amgz_access');
+    if (!at) throw new Error('Token tidak ditemukan. Kembali ke papan lalu masuk lagi.');
+    msg('Mengambil profil…');
+    var me = await fetchStep(ACC + '/api/oauth/userinfo', {
+      headers: { 'Authorization': 'Bearer ' + at },
+    }, 'Mengambil profil');
+    if (!me.sub) throw new Error('Gagal mengambil profil Akun AMOGENZ.');
+
+    // Simpan identitas + token di perangkat ini saja (localStorage origin Tajwid).
+    // JANGAN simpan sandi — tidak ada sandi yang pernah lewat sini.
+    var now = Date.now();
+    lsSet('tajwid_amgz_id', me.sub);
+    lsSet('tajwid_amgz_username', me.preferred_username || '');
+    lsSet('tajwid_amgz_name', me.name || me.preferred_username || '');
+    lsSet('tajwid_amgz_email', me.email || '');
+    if (me.picture) lsSet('tajwid_amgz_picture', me.picture);
+    lsSet('tajwid_amgz_linked_at', String(now));
+
+    lsDel('tajwid_pkce_v');
+    lsDel('tajwid_oauth_state');
+    lsDel('tajwid_oauth_return');
+    msg('Terhubung! Membuka Tajwid AI…');
+    location.href = returnTo;
+  }
+
+  // "Coba lagi" melanjutkan dari langkah yang sudah berhasil —
+  // bukan mengulang dari nol.
+  async function run() {
+    try {
+      msg(failedStep === 'token' ? 'Menukar kode…' : 'Mengambil profil…');
+      if (failedStep === 'token') await stepToken();
+      await stepUserinfo();
+    } catch (e) {
+      if (/invalid_grant/i.test(e.message || '')) {
+        msg('Kode login sudah terpakai. Kembali ke papan lalu masuk lagi.', true);
+      } else {
+        msg('Gagal: ' + (e.message || 'coba lagi.'), true);
+        retryEl.hidden = false;
+      }
+      backEl.hidden = false;
+    }
+  }
+
+  // Validasi awal (sekali, sebelum langkah apa pun).
+  if (urlErr) {
+    msg('Login dibatalkan.', true);
+  } else if (!code) {
+    msg('Kode tidak ditemukan.', true);
+  } else if (!verifier && !lsGet('tajwid_amgz_access')) {
+    msg('Sesi login kedaluwarsa. Coba lagi.', true);
+  } else if (savedState && retState !== savedState) {
+    msg('State tidak cocok. Coba lagi.', true);
+  } else {
+    // Token sudah tersimpan dari percobaan sebelumnya (tukar kode sukses,
+    // lalu profil gagal / halaman dimuat ulang): langsung ke langkah profil.
+    if (!verifier && lsGet('tajwid_amgz_access')) failedStep = 'userinfo';
+    retryBtn.addEventListener('click', run);
+    run();
+  }
 })();
 </script>
 </body>
