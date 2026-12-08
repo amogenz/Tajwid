@@ -758,7 +758,7 @@ document.querySelectorAll('.tabbar-item').forEach(el => {
       if (Screens.current === 'pause') resumeGame();
       else if (Screens.current !== 'game') startGame();
     }
-    // tab Kartu Poin: biarkan link ke kartu.html jalan normal
+    // tab Kartu Poin / Profil: biarkan link jalan normal (papan.html / profil.html)
   });
 });
 

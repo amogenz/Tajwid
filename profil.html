@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="terang">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profil — Tajwid AI | Amogenz</title>
+  <meta name="description" content="Profil Tajwid AI: akun AMOGENZ-mu, kartu poin dan Wrapped-mu, serta peringkatmu minggu ini." />
+  <meta name="theme-color" content="#faf6ea" id="meta-theme-color" />
+  <!-- Latar pertama (anti-kedip gelap): warna tema langsung dari cat pertama,
+       sebelum stylesheet sempat dimuat saat pindah halaman. -->
+  <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
+  <link rel="stylesheet" href="theme-editman.css?v=1" />
+  <link rel="stylesheet" href="kartu-poin.css?v=13" />
+  <link rel="stylesheet" href="tabbar.css?v=5" />
+  <link rel="stylesheet" href="pengaturan.css?v=1" />
+  <script>
+    /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
+    try {
+      var _t = localStorage.getItem('tajwid-theme');
+      if (['terang','gelap','pekat','hitam','pixel'].indexOf(_t) > -1) {
+        document.documentElement.setAttribute('data-theme', _t);
+      }
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&family=Lilita+One&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="profil-page">
+  <div class="papan-wrap">
+    <button type="button" class="gear-btn" data-settings-open aria-label="Pengaturan" style="top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+    <a class="papan-back" href="index.html">‹ Beranda</a>
+    <div class="papan-eyebrow">Akun AMOGENZ</div>
+    <h1 class="papan-title">Profil</h1>
+    <p class="papan-sub">Akunmu, poinmu, dan Wrapped-mu — semua di sini.</p>
+
+    <!-- Tamu: belum masuk Akun AMOGENZ -->
+    <div id="profil-guest" style="display:none">
+      <div class="papan-login-card" style="margin-top:14px">
+        <div class="papan-login-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
+        <h2>Masuk dengan Akun AMOGENZ</h2>
+        <p>Profil, poin, dan Wrapped-mu tersimpan di akun — masuk dulu supaya kartumu bisa naik ke papan.</p>
+        <button type="button" class="btn btn-primary" id="btn-login-profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Masuk dengan Akun AMOGENZ</button>
+      </div>
+    </div>
+
+    <!-- Masuk -->
+    <div id="profil-logged" style="display:none">
+      <div class="profil-account" style="margin-top:14px">
+        <div class="profil-avatar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
+        <div class="profil-who">
+          <div class="profil-name" id="pf-name">—</div>
+          <div class="profil-meta" id="pf-meta">—</div>
+          <span class="profil-pill-ok">● Terhubung</span>
+        </div>
+        <button type="button" class="profil-logout" id="btn-logout-profil">Keluar</button>
+      </div>
+
+      <div class="papan-board-title">Poin &amp; Wrapped</div>
+
+      <div class="papan-my-card" id="pf-my-card" style="display:none">
+        <div class="papan-my-kicker">Kartumu minggu ini</div>
+        <div class="papan-rank-row">
+          <div class="papan-rank-num" id="pf-rank-num">–</div>
+          <div class="papan-who">
+            <div class="papan-name"><span id="pf-card-name">—</span> <span class="papan-tag-kamu">KAMU</span></div>
+            <div class="papan-meta" id="pf-date">—</div>
+            <span class="papan-pill-rank" id="pf-rank">—</span>
+          </div>
+          <div class="papan-score-big">
+            <div class="pct" id="pf-pct">—</div>
+            <div class="pts" id="pf-score">—</div>
+          </div>
+        </div>
+        <div class="profil-mini-stats">
+          <div class="profil-mini-stat"><div class="v" id="pf-stat-acc">—</div><div class="l">AKURASI TERBAIK</div></div>
+          <div class="profil-mini-stat"><div class="v" id="pf-stat-rank">—</div><div class="l">PERINGKAT MINGGU INI</div></div>
+        </div>
+        <a class="profil-link-row" href="kartu.html">Lihat kartu lengkap ›</a>
+      </div>
+
+      <div class="papan-threshold" id="pf-not-on-board" style="display:none">
+        <b>Kartumu belum ada di papan minggu ini.</b><br />
+        <span id="pf-not-on-board-text">Main satu sesi dengan akurasi ≥ 93% supaya kartumu naik ke papan.</span>
+      </div>
+
+      <div class="papan-empty" id="pf-empty" style="display:none">
+        <svg class="moon-big" viewBox="0 0 24 24" fill="currentColor"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>
+        <h3>Belum ada kartu poin</h3>
+        <p>Main satu sesi Tajwid AI dulu, kartumu akan muncul di sini.</p>
+        <a href="index.html" class="btn btn-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>MULAI GAME</a>
+      </div>
+    </div>
+
+    <p class="papan-foot-note">Kartu lengkapmu (model Story) tetap bisa dibuka dari sini. Papan global ada di tab Kartu.</p>
+  </div>
+
+  <script src="pengaturan.js?v=1"></script>
+  <script src="auth.js?v=2"></script>
+  <script src="share-papan.js?v=1"></script>
+  <script src="profil.js?v=1"></script>
+
+  <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin / Profil) ===== -->
+  <nav class="tabbar" aria-label="Navigasi utama">
+    <div class="tabbar-inner">
+      <a href="index.html" class="tabbar-item" data-tab="beranda"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tabbar-label">Beranda</span></a>
+      <a href="index.html?main=1" class="tabbar-item" data-tab="main"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="tabbar-label">Main</span></a>
+      <a href="papan.html" class="tabbar-item" data-tab="kartu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="tabbar-label">Kartu Poin</span></a>
+      <a href="profil.html" class="tabbar-item active" data-tab="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="tabbar-label">Profil</span></a>
+    </div>
+  </nav>
+
+  <!-- ===== LEMBAR PENGATURAN ===== -->
+  <div id="settings-overlay" class="settings-overlay hidden">
+    <div class="settings-sheet">
+      <div class="settings-head">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Pengaturan</h3>
+        <button type="button" class="settings-close" data-settings-close aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="settings-sec">
+        <h4>Akun</h4>
+        <div id="settings-account">Memuat…</div>
+        <h4>Tema</h4>
+        <div class="settings-themes">
+          <button type="button" data-theme="terang" class="active">Terang</button>
+          <button type="button" data-theme="gelap">Gelap</button>
+          <button type="button" data-theme="pekat">Pekat</button>
+          <button type="button" data-theme="hitam">Hitam</button>
+          <button type="button" data-theme="pixel">Pixel</button>
+        </div>
+        <h4>Suara</h4>
+        <div class="set-row">
+          <div class="t"><b>Efek suara</b><small>Bunyi benar, salah, dan kombo</small></div>
+          <button type="button" class="toggle" data-sound-toggle role="switch" aria-checked="true" aria-label="Efek suara"></button>
+        </div>
+        <h4>Data</h4>
+        <button type="button" class="settings-danger" data-clear-result>Hapus kartu poin tersimpan</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

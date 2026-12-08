@@ -3,9 +3,11 @@
    Muat papan minggu berjalan dari RTDB amogenz-inc
    (baca publik, tanpa login) lalu render:
    - label minggu + "reset Senin"
-   - panel tamu (kartu Masuk dengan Akun AMOGENZ) atau
-     panel masuk ("Kartumu minggu ini" / belum lolos)
-   - daftar peringkat (urut akurasi, lalu skor)
+   - panel tamu (kartu Masuk dengan Akun AMOGENZ)
+     bila belum masuk; papan murni publik — kartu
+     personal TIDAK tampil di sini (adanya di Profil)
+   - daftar peringkat (urut akurasi, lalu skor),
+     baris sendiri ditandai .me + tag KAMU
    - empty state bila minggu ini belum ada entri
    Bila baca gagal (mis. rules papan belum terbit),
    tampilkan catatan jujur — bukan halaman kosong.
@@ -43,14 +45,8 @@
     var loading = $('papan-loading');
     var me = window.TajwidAuth ? window.TajwidAuth.getIdentity() : null;
 
-    // Panel atas: tamu vs masuk (kartuku diisi sesudah papan dimuat).
-    if (me) {
-      $('panel-guest').style.display = 'none';
-      $('panel-login').style.display = '';
-    } else {
-      $('panel-guest').style.display = '';
-      $('panel-login').style.display = 'none';
-    }
+    // Kartu Masuk hanya untuk tamu; yang sudah masuk langsung lihat papan.
+    $('panel-guest').style.display = me ? 'none' : '';
 
     var res = await P.loadBoard();
     if (loading) loading.style.display = 'none';
@@ -67,41 +63,6 @@
     }
 
     var entries = res.entries || [];
-    var myEntry = null, myRank = 0;
-    if (me) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].amgzId === me.amgzId) { myEntry = entries[i]; myRank = i + 1; break; }
-      }
-    }
-
-    if (me) {
-      if (myEntry) {
-        $('my-card').style.display = '';
-        $('my-not-on-board').style.display = 'none';
-        var rn = $('my-rank-num');
-        rn.textContent = myRank;
-        rn.className = 'papan-rank-num ' + rankClass(myRank);
-        $('my-name').textContent = myEntry.name || me.name || me.username || 'Pejuang Tajwid';
-        $('my-date').textContent = (myEntry.date || '') + ' · Fase ' + (myEntry.lafadz || 0) + '/26';
-        $('my-rank').textContent = '★ ' + (myEntry.pangkat || '');
-        $('my-pct').textContent = myEntry.pct + '%';
-        $('my-score').textContent = 'skor ' + Number(myEntry.score).toLocaleString('id-ID');
-      } else {
-        $('my-card').style.display = 'none';
-        var nb = $('my-not-on-board');
-        nb.style.display = '';
-        var last = null;
-        try { last = JSON.parse(localStorage.getItem('tajwid-last-result') || 'null'); } catch (e) {}
-        if (last && typeof last.pct === 'number' && last.pct >= P.THRESHOLD_PCT) {
-          $('my-not-on-board-text').textContent =
-            'Kartu terakhirmu sudah ' + last.pct + '% — bagikan dari halaman Kartu Poin supaya naik ke papan minggu ini.';
-        } else {
-          $('my-not-on-board-text').textContent =
-            'Main satu sesi dengan akurasi ≥ 93% supaya kartumu naik ke papan.';
-        }
-      }
-    }
-
     if (!entries.length) {
       $('board-list').innerHTML = '';
       $('board-empty').style.display = '';

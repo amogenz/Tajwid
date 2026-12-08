@@ -132,8 +132,8 @@
   <style>html{background:#faf6ea}html[data-theme="gelap"]{background:#0e0f0a}html[data-theme="pekat"]{background:#0d0d0c}html[data-theme="hitam"]{background:#000}html[data-theme="pixel"]{background:#0a0e1a}</style>
   <link rel="stylesheet" href="style.css?v=1" />
   <link rel="stylesheet" href="theme-editman.css?v=1" />
-  <link rel="stylesheet" href="kartu-poin.css?v=12" />
-  <link rel="stylesheet" href="tabbar.css?v=4" />
+  <link rel="stylesheet" href="kartu-poin.css?v=13" />
+  <link rel="stylesheet" href="tabbar.css?v=5" />
   <link rel="stylesheet" href="pengaturan.css?v=1" />
   <script>
     /* Terapkan tema tersimpan SEBELUM render (anti-kedip). Default: terang (Editman). */
@@ -415,16 +415,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="pengaturan.js?v=1"></script>
   <script src="share-poster.js?v=1"></script>
-  <script src="auth.js?v=1"></script>
+  <script src="auth.js?v=2"></script>
   <script src="share-papan.js?v=1"></script>
-  <script type="module" src="game.js?v=11"></script>
+  <script type="module" src="game.js?v=12"></script>
 
-  <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin) ===== -->
+  <!-- ===== TAB BAR BAWAH (Beranda / Main / Kartu Poin / Profil) ===== -->
   <nav class="tabbar" aria-label="Navigasi utama">
     <div class="tabbar-inner">
       <a href="index.html" class="tabbar-item active" data-tab="beranda"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="tabbar-label">Beranda</span></a>
       <a href="index.html?main=1" class="tabbar-item" data-tab="main"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="tabbar-label">Main</span></a>
-      <a href="kartu.html" class="tabbar-item" data-tab="kartu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="tabbar-label">Kartu Poin</span></a>
+      <a href="papan.html" class="tabbar-item" data-tab="kartu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="tabbar-label">Kartu Poin</span></a>
+      <a href="profil.html" class="tabbar-item" data-tab="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="tabbar-label">Profil</span></a>
     </div>
   </nav>
 

@@ -527,3 +527,45 @@ html[data-theme="pixel"] .papan-my-card,
 html[data-theme="pixel"] .papan-row.me { border-color: #00e87a; }
 html[data-theme="pixel"] .papan-threshold { background: #131c2e; border-color: #00e87a; }
 html[data-theme="pixel"] .papan-week-pill { background: #1a2438; color: #00e87a; }
+
+/* ================================================
+   PROFIL (profil.html) — kartu Akun + Poin & Wrapped.
+   Memakai token Editman (--em-*) seperti gaya papan,
+   supaya mengikuti tema aktif user.
+   ================================================ */
+.profil-account {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--em-surface, #fff); border: 1px solid var(--em-line, rgba(31,36,22,.12));
+  border-radius: 20px; padding: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.10);
+}
+.profil-avatar {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--em-moss-soft, #e6ecd2); color: var(--em-moss-strong, #4e5d33);
+  display: flex; align-items: center; justify-content: center;
+}
+.profil-avatar svg { width: 28px; height: 28px; }
+.profil-who { flex: 1; min-width: 0; }
+.profil-name { font-size: 17px; font-weight: 800; overflow-wrap: break-word; }
+.profil-meta { font-size: 12px; color: var(--em-ink-soft, #565b47); margin-top: 2px; overflow-wrap: break-word; }
+.profil-pill-ok {
+  display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 800;
+  background: var(--em-moss-soft, #e6ecd2); color: var(--em-moss-strong, #4e5d33);
+  padding: 3px 8px; border-radius: 999px;
+}
+.profil-logout {
+  flex: none; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  color: var(--em-accent, #b8321c); background: none;
+  border: 1px solid rgba(184,50,28,.4); border-radius: 999px; padding: 7px 12px;
+}
+.profil-mini-stats { display: flex; gap: 8px; margin-top: 12px; }
+.profil-mini-stat { flex: 1; background: var(--em-surface-2, #f3eedd); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.profil-mini-stat .v { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: 20px; color: var(--em-ink, #1f2416); }
+.profil-mini-stat .l { font-size: 10px; font-weight: 800; color: var(--em-ink-soft, #565b47); margin-top: 2px; }
+.profil-link-row {
+  display: block; margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--em-line, rgba(31,36,22,.12));
+  font-size: 13px; font-weight: 800; color: var(--em-accent, #b8321c); text-decoration: none;
+}
+html[data-theme="pixel"] .profil-page { background: #0a0e1a; color: #e8f0ff; }
+html[data-theme="pixel"] .profil-account { background: #131c2e; border-color: #2a3a5c; }
+html[data-theme="pixel"] .profil-mini-stat { background: #1a2438; }

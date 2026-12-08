@@ -166,8 +166,8 @@
 
   /* --- Mulai login (PKCE S256 + state, fail-closed di portal) ---
      returnTo: path absolut yang diizinkan ('/papan.html',
-     '/kartu.html', '/index.html'); default '/papan.html'. */
-  var ALLOWED_RETURN = ['/papan.html', '/kartu.html', '/index.html', '/'];
+     '/kartu.html', '/profil.html', '/index.html'); default '/papan.html'. */
+  var ALLOWED_RETURN = ['/papan.html', '/kartu.html', '/profil.html', '/index.html', '/'];
   async function startLogin(returnTo) {
     if (ALLOWED_RETURN.indexOf(returnTo) < 0) returnTo = '/papan.html';
     if (!window.crypto || !crypto.subtle) {

@@ -1,8 +1,9 @@
 /* ================================================
-   TAJWID AI — Tab bar bawah (Beranda / Main / Kartu Poin)
-   Nempel di semua halaman (index.html + kartu.html).
+   TAJWID AI — Tab bar bawah (Beranda / Main / Kartu Poin / Profil)
+   Nempel di semua halaman (index.html + kartu.html + papan.html + profil.html).
    Memakai token Editman (--em-*) dari theme-editman.css
    sehingga mengikuti tema aktif user.
+   Kartu Poin -> papan.html (papan global); Profil -> profil.html.
    ================================================ */
 
 .tabbar {
