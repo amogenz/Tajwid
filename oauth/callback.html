@@ -80,11 +80,13 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
 
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
-  // Satu langkah fetch: diulang 1x bila gagal jaringan. Galat HTTP (4xx/5xx)
+  // Satu langkah fetch: diulang 3x bila gagal jaringan (jeda 1,5 / 3 / 5 dtk —
+  // 4G yang putus sesaat bisa pulih di tengah jalan). Galat HTTP (4xx/5xx)
   // dilempar langsung dengan pesan server — bukan "Failed to fetch".
   async function fetchStep(url, opts, label) {
+    var delays = [1500, 3000, 5000];
     var lastErr = null;
-    for (var attempt = 0; attempt < 2; attempt++) {
+    for (var attempt = 0; attempt < 4; attempt++) {
       try {
         var r = await fetch(url, opts);
         var data = await r.json().catch(function () { return {}; });
@@ -98,7 +100,7 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
       } catch (e) {
         if (e.http) throw e;
         lastErr = e;
-        if (attempt === 0) await sleep(1500);
+        if (attempt < 3) await sleep(delays[attempt]);
       }
     }
     void lastErr;
@@ -179,7 +181,10 @@ body{background:#faf6ea;color:#1f2416;font-family:"Figtree",system-ui,-apple-sys
   } else {
     // Token sudah tersimpan dari percobaan sebelumnya (tukar kode sukses,
     // lalu profil gagal / halaman dimuat ulang): langsung ke langkah profil.
-    if (!verifier && lsGet('tajwid_amgz_access')) failedStep = 'userinfo';
+    // Kode di URL sudah terpakai — jangan tukar ulang walau verifier masih ada.
+    var savedAt = lsGet('tajwid_amgz_access');
+    var savedExp = parseInt(lsGet('tajwid_amgz_expires_at') || '0', 10);
+    if (savedAt && savedExp > Date.now()) failedStep = 'userinfo';
     retryBtn.addEventListener('click', run);
     run();
   }
